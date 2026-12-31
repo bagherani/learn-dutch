@@ -1,0 +1,12 @@
+{
+  "name": "Tulp · Learn Dutch",
+  "short_name": "Tulp",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fafaf7",
+  "theme_color": "#235ee8",
+  "icons": [
+    { "src": "tulp.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { readdirSync } from 'node:fs'
 import { test } from 'node:test'
-import { lessons, levels, phrases, topics, units, words } from '../app/course.ts'
-import { matchesDutch } from '../app/utils/dutch.ts'
+import { lessons, levels, phrases, places, scenes, topics, units, words } from '../app/course.ts'
+import { matchesDutch, mentionsNoun } from '../app/utils/dutch.ts'
+import { planScene } from '../app/utils/scene.ts'
 
 test('each dialogue is reachable from one level with unambiguous choices', () => {
   assert.deepEqual(levels.flatMap(l => lessons.slice(l.start, l.end)), lessons)
@@ -21,6 +22,8 @@ test('every picture belongs to one topic and includes an article', () => {
   assert.deepEqual(new Set(entries), new Set(words))
   assert.equal(entries.length, words.length)
   for (const { noun } of entries) assert.match(noun.nl, /^(de|het) \S/)
+  const models = readdirSync(new URL('../public/models/', import.meta.url))
+  for (const id of [...words.map(w => w.art), ...lessons.map(l => l.id)]) assert.ok(models.includes(`${id}.webp`), id)
 })
 
 test('each translated phrase has its own local audio file', () => {
@@ -32,10 +35,58 @@ test('each translated phrase has its own local audio file', () => {
   }
 })
 
+test('each level can visit every place, hear its objects and follow every reply branch', () => {
+  const pictures = readdirSync(new URL('../public/utrecht/', import.meta.url))
+  for (const place of places) {
+    for (const suffix of ['', '-night']) assert.ok(pictures.includes(`${place.id}${suffix}.webp`))
+    for (const [art] of place.pins) assert.ok(words.some(w => w.art === art), art)
+    for (const { id } of levels) {
+      const scene = scenes.find(s => s.level === id && s.place === place.id)
+      assert.ok(scene, `${place.id} ${id}`)
+      for (const { replies } of scene.turns) {
+        for (const lang of ['nl', 'en', 'fa']) assert.equal(new Set(replies.map(p => p[lang])).size, replies.length)
+      }
+      for (let visit = 0; visit < 3; visit++) {
+        const { turns, closing } = planScene(scene, {}, 1, visit)
+        assert.ok(phrases.includes(closing))
+        for (const turn of turns) {
+          assert.ok(phrases.includes(turn.prompt))
+          assert.ok(turn.replies.includes(turn.target))
+        }
+      }
+    }
+  }
+})
+
+test('a visit favours due lines, then unseen replies, and branches on the actual goal', () => {
+  const cafe = scenes.find(s => s.id === 'cafe-a0')
+  const reviews = { 'coffee-2': { level: 2, due: 42 } }
+  const { turns, closing } = planScene(cafe, reviews, 41, 0)
+  assert.equal(turns[0].target.nl, 'Een thee, graag.')
+  assert.match(turns[1].prompt.nl, /thee/)
+  assert.equal(turns[2].target.nl, 'Nee, bedankt.')
+  assert.match(closing.nl, /Fijne dag/)
+
+  reviews[turns[0].target.id] = { level: 1, due: 45 }
+  const next = planScene(cafe, reviews, 42, 1)
+  assert.equal(next.turns[0].target.id, 'coffee-2')
+  assert.equal(next.turns[0].familiar, true)
+  assert.equal(next.turns[1].familiar, false)
+  assert.equal(next.turns[1].prompt.id, 'coffee-3')
+  assert.match(next.closing.nl, /appeltaart/)
+  assert.match(turns[1].prompt.nl, /thee/)
+})
+
 test('dictation ignores typography but not missing words or spelling changes', () => {
   assert.ok(matchesDutch('  Fotos  maken ', 'Foto’s maken!'))
   assert.ok(matchesDutch('he, wat fijn?', 'He wat fijn.'))
   assert.ok(!matchesDutch('Ik woon Utrecht', 'Ik woon in Utrecht.'))
   assert.ok(!matchesDutch('De man', 'De maan.'))
   assert.ok(!matchesDutch('bus 2', 'bus'))
+})
+
+test('a spoken reply reveals the article of a matching noun, not fragments of Dutch compounds', () => {
+  assert.ok(mentionsNoun('Een koffie, graag.', 'de koffie'))
+  assert.ok(mentionsNoun('Ik zie de volle maan!', 'de volle maan'))
+  assert.ok(!mentionsNoun('Het is een blauwe sporttas.', 'de tas'))
 })

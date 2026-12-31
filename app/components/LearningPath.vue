@@ -3,7 +3,6 @@ import { ArrowRight, Check, ChevronDown, ChevronRight, Clock3, Play, Sparkles } 
 import { units, words } from '~/course'
 
 const { today, progress, fa, t, label, level, course, next } = useCourse()
-const base = useRuntimeConfig().app.baseURL
 const daily = computed(() => words[today.value % words.length]!)
 const expanded = ref(false)
 const completed = computed(() => course.value.filter(l => progress.value.completed.includes(l.id)))
@@ -13,26 +12,19 @@ const groups = computed(() => units.slice(level.value.start / 6, level.value.end
 </script>
 
 <template>
-  <section class="hero">
-    <img class="canal" :src="`${base}canal.svg`" fetchpriority="high" alt="">
-    <div class="welcome">
-      <span class="level"><span class="flag" />{{ t('Dutch', 'هلندی') }} <i /> {{ level.id }} {{ label(level) }}</span>
-      <h1 lang="nl" dir="ltr">Hallo! <Artwork art="wave" /></h1>
-      <p v-if="!completed.length && level.id === 'A0'">{{ t('Ready for your first Dutch lesson?', 'برای اولین درس هلندی آماده‌ای؟') }}</p>
-      <p v-else-if="next">{{ t('Up next: ', 'درس بعدی: ') }}{{ label(next) }}</p>
-      <p v-else>{{ t('Level complete. Keep practicing!', 'این سطح تمام شد. به تمرین ادامه بده!') }}</p>
-      <NuxtLink class="primary" :to="{ query: next ? { lesson: next.id } : { tab: 'practice' } }">
-        {{ next ? (completed.length ? t('Continue learning', 'ادامهٔ یادگیری') : t('Start lesson', 'شروع درس')) : t('Practice', 'تمرین') }}
-        <ArrowRight class="forward" :size="21" />
-      </NuxtLink>
-    </div>
-  </section>
+  <CityScenes />
 
   <div class="dashboard">
     <section class="path">
       <div class="path-title">
-        <h2>{{ t('Your learning path', 'مسیر یادگیری') }}</h2>
-        <span>{{ t(`${completed.length} of ${course.length} complete`, `${completed.length} از ${course.length} درس`) }}</span>
+        <div>
+          <h2>{{ t('Your lessons', 'درس‌های تو') }}</h2>
+          <span>{{ t(`${completed.length} of ${course.length} complete`, `${completed.length} از ${course.length} درس`) }}</span>
+        </div>
+        <NuxtLink class="resume" :to="{ query: next ? { lesson: next.id } : { tab: 'practice' } }">
+          {{ next ? (completed.length ? t('Continue', 'ادامه') : t('Start lesson', 'شروع درس')) : t('Practice', 'تمرین') }}
+          <ArrowRight class="forward" :size="18" />
+        </NuxtLink>
       </div>
       <progress :value="completed.length" :max="course.length" :aria-label="t('Lessons completed', 'درس‌های تمام‌شده')" />
       <LevelPicker />

@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, AudioLines, BookImage, Image, SpellCheck, X } fr
 import { sounds, topics } from '~/course'
 
 const { t, label } = useCourse()
+const { say } = usePlayback()
 const route = useRoute()
 const soundLab = computed(() => route.query.lab === 'sounds')
 const topic = computed(() => topics.find(item => item.id === route.query.topic) ?? topics[0]!)
@@ -12,7 +13,8 @@ const index = ref<number>()
 const word = computed(() => index.value === undefined ? undefined : topic.value.words[index.value])
 function openWord(i: number) {
   index.value = i
-  dialog.value?.showModal()
+  if (!dialog.value?.open) dialog.value?.showModal()
+  say(topic.value.words[i]!.noun)
 }
 </script>
 
@@ -70,13 +72,13 @@ function openWord(i: number) {
           <button class="icon" :aria-label="t('Close', 'بستن')" @click="dialog?.close()"><X /></button>
         </div>
         <template v-if="word && index !== undefined">
-          <Artwork :art="word.art" />
+          <Artwork :key="word.art" :art="word.art" />
           <PhraseCard :key="word.noun.id" :phrase="word.noun" />
           <PhraseCard :key="word.example.id" :phrase="word.example" />
           <div class="session-title">
-            <button class="icon" :aria-label="t('Previous', 'قبلی')" @click="index = (index + topic.words.length - 1) % topic.words.length"><ArrowLeft class="forward" /></button>
+            <button class="icon" :aria-label="t('Previous', 'قبلی')" @click="openWord((index + topic.words.length - 1) % topic.words.length)"><ArrowLeft class="forward" /></button>
             <bdi dir="ltr">{{ index + 1 }} / {{ topic.words.length }}</bdi>
-            <button class="icon" :aria-label="t('Next', 'بعدی')" @click="index = (index + 1) % topic.words.length"><ArrowRight class="forward" /></button>
+            <button class="icon" :aria-label="t('Next', 'بعدی')" @click="openWord((index + 1) % topic.words.length)"><ArrowRight class="forward" /></button>
           </div>
         </template>
       </dialog>

@@ -5,3 +5,8 @@ function dutchWords(text: string) {
 export function matchesDutch(typed: string, expected: string) {
   return dutchWords(typed) === dutchWords(expected)
 }
+
+export function mentionsNoun(line: string, noun: string) {
+  const name = dutchWords(noun).replace(/^(de|het) /, '')
+  return ` ${dutchWords(line)} `.includes(` ${name} `)
+}

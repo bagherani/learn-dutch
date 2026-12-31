@@ -1,12 +1,13 @@
-import { lessons, levels, phrases, type Text } from '~/course'
+import { lessons, levels, phrases, scenes, type Scene, type Text } from '~/course'
 
-type Review = { level: number, due: number }
+export type Review = { level: number, due: number }
 interface Progress {
   persian: boolean
   theme?: 'light' | 'dark'
   level?: string
   saved: string[]
   completed: string[]
+  visits?: Record<string, number>
   reviews: Record<string, Review>
   lastDay: number
   streak: number
@@ -21,6 +22,8 @@ function validProgress(data: Progress) {
     && (data.level === undefined || levels.some(l => l.id === data.level))
     && Array.isArray(data.saved) && data.saved.every(id => phrases.some(p => p.id === id))
     && Array.isArray(data.completed) && data.completed.every(id => lessons.some(l => l.id === id))
+    && (data.visits === undefined || (data.visits && typeof data.visits === 'object' && !Array.isArray(data.visits)
+      && Object.entries(data.visits).every(([id, n]) => scenes.some(s => s.id === id) && Number.isSafeInteger(n) && n >= 0)))
     && Number.isSafeInteger(data.lastDay) && Number.isSafeInteger(data.streak)
     && data.reviews && typeof data.reviews === 'object' && !Array.isArray(data.reviews)
     && Object.values(data.reviews).every(r => r && Number.isSafeInteger(r.due)
@@ -47,6 +50,10 @@ export function useCourse() {
   const level = computed(() => levels.find(l => l.id === progress.value.level) ?? levels[0]!)
   const course = computed(() => lessons.slice(level.value.start, level.value.end))
   const next = computed(() => course.value.find(l => !progress.value.completed.includes(l.id)))
+  const stops = computed(() => scenes.filter(s => s.level === level.value.id))
+  const visits = (scene: Scene) => progress.value.visits?.[scene.id] ?? 0
+  const nextStop = (except?: Scene) => stops.value.filter(s => s.id !== except?.id)
+    .reduce((a, b) => visits(b) < visits(a) ? b : a)
 
   function init() {
     const refreshDay = () => { today.value = localDay() }
@@ -93,5 +100,5 @@ export function useCourse() {
     }
   }
 
-  return { progress, level, course, next, fa, t, label, today, saved, due, streak, storageError, init, record }
+  return { progress, level, course, next, stops, visits, nextStop, fa, t, label, today, saved, due, streak, storageError, init, record }
 }

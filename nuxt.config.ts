@@ -5,8 +5,10 @@ export default defineNuxtConfig({
   app: {
     head: {
       title: 'Tulp · Learn Dutch | آموزش زبان هلندی',
+      viewport: 'width=device-width, initial-scale=1, viewport-fit=cover',
       meta: [
-        { name: 'description', content: 'Practice everyday Dutch with short conversations, listening exercises and Persian and English translations.' },
+        { name: 'description', content: 'Step into Utrecht and practise real Dutch conversations with audio, voice replay and Persian and English translations.' },
+        { name: 'apple-mobile-web-app-title', content: 'Tulp' },
       ],
     },
   },

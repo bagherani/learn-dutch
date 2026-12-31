@@ -938,7 +938,7 @@ export const levels = [
   { id: 'A0', en: 'Beginner', fa: 'مقدماتی', start: 0, end: 12 },
   { id: 'A1', en: 'Everyday Dutch', fa: 'هلندی روزمره', start: 12, end: 36 },
   { id: 'A2', en: 'In conversation', fa: 'مکالمه', start: 36, end: 60 },
-]
+] as const
 
 function word(art: string, noun: Line, example: Line) {
   return { art, noun: phrase(`word-${art}`, noun), example: phrase(`example-${art}`, example) }
@@ -1044,8 +1044,248 @@ export const sounds = [
     'برای u لب‌ها را گرد و شل نگه دار و صدا را کوتاه بگو. برای ui از صدای باز شروع کن و در انتها لب‌های گرد را جلو ببر.'),
 ]
 
-export const phrases = [
+const coursePhrases = [
   ...lessons.flatMap(l => l.phrases),
   ...words.flatMap(w => [w.noun, w.example]),
   ...sounds.flatMap(s => s.pair),
 ]
+
+export const places = [
+  { id: 'cafe', en: 'Café', fa: 'کافه', pins: [['bike', 27, 76], ['window', 55, 32], ['coffee', 73, 57]] },
+  { id: 'market', en: 'Market', fa: 'بازار', pins: [['bread', 28, 66], ['apple', 47, 68], ['flower', 74, 77]] },
+  { id: 'station', en: 'Station', fa: 'ایستگاه', pins: [['train', 27, 80], ['clock', 53, 27], ['lamp', 79, 65]] },
+] as const
+
+export type Place = typeof places[number]
+type Speech = Line | string
+type Alternatives = [Speech, Speech, Speech]
+type Cue = Speech | { after: Alternatives }
+type Turn = [cue: Cue, replies: Alternatives, tip: Text]
+
+function scene(level: typeof levels[number]['id'], place: Place['id'], en: string, fa: string,
+  script: [Turn, Turn, Turn], closing: Cue) {
+  const id = `${place}-${level.toLowerCase()}`
+  // A lesson ID reuses its recording and review history. Odd clip numbers are the local's voice.
+  function line(input: Speech, step: number, voice: number) {
+    if (typeof input !== 'string') return phrase(`scene-${id}-${step}-${voice}`, input)
+    const existing = coursePhrases.find(p => p.id === input)
+    if (!existing) throw new Error(`Unknown line in ${id}: ${input}`)
+    return existing
+  }
+  function cues(cue: Cue, step: number) {
+    const lines = typeof cue === 'object' && 'after' in cue ? cue.after : [cue]
+    return lines.map((text, i) => line(text, step, 2 * i + 1))
+  }
+  const turns = script.map(([cue, replies, tip], i) => ({
+    prompts: cues(cue, i + 1),
+    replies: replies.map((text, j) => line(text, i + 1, 2 * j + 2)),
+    tip,
+  }))
+  return { id, level, place, en, fa, turns, closing: cues(closing, script.length + 1) }
+}
+
+export const scenes = [
+  scene('A0', 'cafe', 'Order a drink', 'سفارش نوشیدنی', [
+    ['coffee-1', [
+      'coffee-2',
+      ['Een thee, graag.', 'A tea, please.', 'یک چای، لطفاً.'],
+      ['Twee kopjes koffie, graag.', 'Two cups of coffee, please.', 'دو فنجان قهوه، لطفاً.'],
+    ], { en: 'Put graag after your order. Swap koffie for thee and the rest stays the same.', fa: 'بعد از سفارش بگو graag. برای چای فقط به جای koffie بگو thee.' }],
+    [{ after: [
+      'coffee-3',
+      ['Wilt u melk of suiker in uw thee?', 'Would you like milk or sugar in your tea?', 'توی چای شیر یا شکر می‌خواهید؟'],
+      ['Voor allebei melk of suiker?', 'Milk or sugar for both?', 'برای هر دو شیر یا شکر؟'],
+    ] }, [
+      'coffee-4',
+      ['Met melk, graag.', 'With milk, please.', 'با شیر، لطفاً.'],
+      ['Met melk en suiker, graag.', 'With milk and sugar, please.', 'با شیر و شکر، لطفاً.'],
+    ], { en: 'Met adds something. Zonder leaves it out. Try saying both with suiker.', fa: 'با met چیزی اضافه می‌کنی و با zonder آن را حذف می‌کنی. هر دو را با suiker بگو.' }],
+    ['coffee-5', [
+      'coffee-6',
+      ['Ja, een stuk appeltaart.', 'Yes, a slice of apple pie.', 'بله، یک تکه پای سیب.'],
+      ['Ja, een glas water.', 'Yes, a glass of water.', 'بله، یک لیوان آب.'],
+    ], { en: 'At a counter, Anders nog iets? is your cue to add something or finish with Nee, bedankt.', fa: 'وقتی فروشنده می‌گوید Anders nog iets? می‌توانی چیز دیگری بخواهی یا با Nee, bedankt سفارش را تمام کنی.' }],
+  ], { after: [
+    ['Alstublieft. Fijne dag!', 'Here you go. Have a nice day!', 'بفرمایید. روز خوبی داشته باشید!'],
+    ['De appeltaart komt er zo aan.', 'The apple pie will be right out.', 'پای سیب رو الان میارم.'],
+    ['Natuurlijk, hier is uw water.', 'Of course, here’s your water.', 'حتماً، این هم آب شما.'],
+  ] }),
+  scene('A0', 'market', 'Buy fresh bread', 'خرید نان تازه', [
+    [['Welk brood wilt u?', 'Which bread would you like?', 'چه نانی می‌خواهید؟'], [
+      ['Een bruin brood, graag.', 'A loaf of brown bread, please.', 'یک نان قهوه‌ای، لطفاً.'],
+      ['Een wit brood, graag.', 'A loaf of white bread, please.', 'یک نان سفید، لطفاً.'],
+      ['Een volkorenbrood, graag.', 'A wholemeal loaf, please.', 'یک نان سبوس‌دار، لطفاً.'],
+    ], { en: 'Wit is white, bruin is brown. Ask for volkoren if you want whole grain.', fa: 'سفید می‌شود wit و قهوه‌ای bruin. برای نان سبوس‌دار بگو volkoren.' }],
+    [['Zal ik het snijden?', 'Shall I slice it?', 'برش بزنم؟'], [
+      ['Ja, graag in sneetjes.', 'Yes, in slices, please.', 'بله، لطفاً ورقه‌ورقه کنید.'],
+      ['Nee, liever niet.', 'No, I’d rather not.', 'نه، ترجیح می‌دم نه.'],
+      ['Alleen doormidden, graag.', 'Just cut it in half, please.', 'فقط نصفش کنید، لطفاً.'],
+    ], { en: 'A sneetje is a slice of bread. Twee sneetjes brood is two slices, not two loaves.', fa: 'یک برش نان می‌شود een sneetje. منظور از twee sneetjes brood دو برش است، نه دو نان.' }],
+    [['Wilt u er een tasje bij?', 'Would you like a bag with that?', 'کیسه هم می‌خواهید؟'], [
+      ['Nee, ik heb een tas.', 'No, I have a bag.', 'نه، کیف دارم.'],
+      ['Ja, een papieren tas, graag.', 'Yes, a paper bag, please.', 'بله، یک کیسهٔ کاغذی، لطفاً.'],
+      ['Ja, twee tasjes, graag.', 'Yes, two bags, please.', 'بله، دو کیسه، لطفاً.'],
+    ], { en: 'Tas becomes tasje for a little bag. Listen for er … bij when someone offers an extra.', fa: 'به کیف کوچک می‌گویند tasje. وقتی چیز اضافه‌ای پیشنهاد می‌کنند به er … bij گوش کن.' }],
+  ], ['Alstublieft, dat is drie euro.', 'Here you are, that’s three euros.', 'بفرمایید، می‌شه سه یورو.']),
+  scene('A0', 'station', 'Buy a train ticket', 'خرید بلیت قطار', [
+    ['train-1', [
+      'train-2',
+      ['Naar Den Haag.', 'To The Hague.', 'به لاهه.'],
+      ['Naar Rotterdam.', 'To Rotterdam.', 'به روتردام.'],
+    ], { en: 'Listen for naartoe. Answer with naar and your destination. Try your own town.', fa: 'وقتی naartoe می‌شنوی، با naar و مقصد جواب بده. این بار شهر خودت را بگو.' }],
+    ['train-3', [
+      'train-4',
+      ['Een enkele reis, graag.', 'A one-way ticket, please.', 'یک بلیت یک‌طرفه، لطفاً.'],
+      ['Een retour voor twee personen, graag.', 'A return for two people, please.', 'بلیت رفت‌وبرگشت برای دو نفر، لطفاً.'],
+    ], { en: 'Enkele reis takes you there. Retour brings you back too. Add voor twee personen for two people.', fa: 'برای رفت بگو enkele reis و برای رفت‌وبرگشت بگو retour. برای دو نفر اضافه کن voor twee personen.' }],
+    [['Hoe wilt u betalen?', 'How would you like to pay?', 'چطور پرداخت می‌کنید؟'], [
+      'basket-6',
+      ['Ik betaal contant.', 'I’ll pay in cash.', 'نقدی پرداخت می‌کنم.'],
+      ['Met mijn telefoon, graag.', 'With my phone, please.', 'با گوشی‌ام، لطفاً.'],
+    ], { en: 'In Dutch shops pinnen means paying by card. For cash, say contant.', fa: 'در فروشگاه pinnen یعنی پرداخت با کارت. برای پرداخت نقدی بگو contant.' }],
+  ], ['Alstublieft. Goede reis!', 'Here you go. Have a good trip!', 'بفرمایید. سفر خوبی داشته باشید!']),
+  scene('A1', 'cafe', 'Settle the bill', 'پرداخت صورت‌حساب', [
+    [['Was alles naar wens?', 'Was everything to your liking?', 'همه‌چیز باب میلتون بود؟'], [
+      ['Ja, het was heerlijk.', 'Yes, it was delicious.', 'بله، خیلی خوشمزه بود.'],
+      ['De soep was wat koud.', 'The soup was a bit cold.', 'سوپ کمی سرد بود.'],
+      ['We moesten lang wachten.', 'We had to wait a long time.', 'خیلی منتظر موندیم.'],
+    ], { en: 'Before an adjective, wat can mean “a little”. Wat koud softens a complaint.', fa: 'قبل از صفت، wat می‌تواند به معنی «کمی» باشد. با wat koud گلایه‌ات ملایم‌تر می‌شود.' }],
+    [{ after: [
+      ['Fijn om te horen! Wilt u samen betalen?', 'Glad to hear it! Would you like to pay together?', 'خوشحالم! با هم حساب می‌کنید؟'],
+      ['Sorry voor de koude soep. Wilt u samen betalen?', 'Sorry about the cold soup. Would you like to pay together?', 'بابت سوپ سرد عذر می‌خوام. با هم حساب می‌کنید؟'],
+      ['Sorry voor het wachten. Wilt u samen betalen?', 'Sorry for the wait. Would you like to pay together?', 'بابت معطلی عذر می‌خوام. با هم حساب می‌کنید؟'],
+    ] }, [
+      'card-3',
+      ['Ja, ik betaal voor ons allebei.', 'Yes, I’ll pay for both of us.', 'بله، من برای هر دومون پرداخت می‌کنم.'],
+      ['Ik betaal alleen de drankjes.', 'I’ll pay for just the drinks.', 'من فقط پول نوشیدنی‌ها رو می‌دم.'],
+    ], { en: 'Samen is together. Apart means separately. For two people, allebei means both.', fa: 'با هم می‌شود samen و جداگانه می‌شود apart. برای «هر دو» بگو allebei.' }],
+    ['card-5', [
+      'card-6',
+      ['Nee, de bon hoeft niet.', 'No, I don’t need the receipt.', 'نه، رسید لازم نیست.'],
+      ['Kunt u hem mailen?', 'Could you email it?', 'می‌شه ایمیلش کنید؟'],
+    ], { en: 'You’ll hear both de bon and het bonnetje for a receipt. The ending -tje makes it a het word.', fa: 'برای رسید هم de bon می‌شنوی هم het bonnetje. پسوند tje حرف تعریف را به het تغییر می‌دهد.' }],
+  ], { after: [
+    ['Hier is uw bonnetje.', 'Here’s your receipt.', 'این هم رسیدتون.'],
+    ['Prima, fijne middag nog!', 'All right, enjoy your afternoon!', 'خیلی خوب، بعدازظهر خوبی داشته باشید!'],
+    ['Natuurlijk, wat is uw mailadres?', 'Of course, what’s your email address?', 'حتماً، آدرس ایمیلتون چیه؟'],
+  ] }),
+  scene('A1', 'market', 'Pick out flowers', 'انتخاب گل', [
+    [['Voor wie zijn de bloemen?', 'Who are the flowers for?', 'گل‌ها برای کیه؟'], [
+      ['Voor mijn moeder.', 'For my mother.', 'برای مادرم.'],
+      ['Voor mijn buurvrouw.', 'For my neighbour (a woman).', 'برای خانم همسایه‌ام.'],
+      ['Ik koop ze voor mezelf.', 'I’m buying them for myself.', 'برای خودم می‌خرمشون.'],
+    ], { en: 'Echo voor from the question. In Ik koop ze, ze stands for the flowers.', fa: 'از همان voor سؤال استفاده کن. در Ik koop ze ضمیر ze به گل‌ها اشاره دارد.' }],
+    [['Welke bloemen vindt u mooi?', 'Which flowers do you like?', 'از چه گلی خوشتون میاد؟'], [
+      'flower-2',
+      ['Ik hou van rozen.', 'I love roses.', 'عاشق گل رزم.'],
+      ['Ik wil graag zonnebloemen.', 'I’d like sunflowers.', 'گل آفتابگردان می‌خوام.'],
+    ], { en: 'Put the flowers between vind and mooi. Zonnebloem literally combines sun and flower.', fa: 'اسم گل را بین vind و mooi بگذار. واژهٔ zonnebloem از خورشید و گل ساخته شده.' }],
+    [['Zal ik ze inpakken?', 'Shall I wrap them?', 'بسته‌بندی‌شون کنم؟'], [
+      ['Ja, met een lintje, graag.', 'Yes, with a ribbon, please.', 'بله، با روبان، لطفاً.'],
+      ['Graag in bruin papier.', 'In brown paper, please.', 'لطفاً در کاغذ قهوه‌ای.'],
+      ['Nee, dat hoeft niet.', 'No, that’s not necessary.', 'نه، نیازی نیست.'],
+    ], { en: 'Zal ik …? offers help. Dat hoeft niet is a gentle way to say there’s no need.', fa: 'با Zal ik پیشنهاد کمک می‌دهند. برای رد مؤدبانه بگو Dat hoeft niet یعنی لازم نیست.' }],
+  ], ['Alstublieft, veel plezier ermee!', 'Here you go, enjoy them!', 'بفرمایید، امیدوارم ازشون لذت ببرید!']),
+  scene('A1', 'station', 'Find your lost bag', 'پیدا کردن کیف گمشده', [
+    ['basket-1', [
+      'bag-1',
+      ['Ik heb mijn tas in de trein laten liggen.', 'I left my bag on the train.', 'کیفم رو توی قطار جا گذاشتم.'],
+      ['Ik ben mijn tas op het perron vergeten.', 'I forgot my bag on the platform.', 'کیفم رو روی سکو جا گذاشتم.'],
+    ], { en: 'For something missing, put it between ben and kwijt: Ik ben mijn sleutel kwijt.', fa: 'چیز گمشده را بین ben و kwijt قرار بده. برای کلید بگو Ik ben mijn sleutel kwijt.' }],
+    ['bag-2', [
+      'bag-3',
+      ['Het is een rode rugzak.', 'It’s a red backpack.', 'یک کوله‌پشتی قرمزه.'],
+      ['Het is een blauwe sporttas.', 'It’s a blue sports bag.', 'یک کیف ورزشی آبیه.'],
+    ], { en: 'Hoe ziet hij eruit? asks what it looks like. Give the colour before the type of bag.', fa: 'با Hoe ziet hij eruit? ظاهر کیف را می‌پرسند. اول رنگ و بعد نوع کیف را بگو.' }],
+    ['bag-4', [
+      'bag-5',
+      ['Mijn laptop en een boek.', 'My laptop and a book.', 'لپ‌تاپم و یک کتاب.'],
+      ['Alleen wat kleren.', 'Just some clothes.', 'فقط کمی لباس.'],
+    ], { en: 'Erin means “in it”. Name two things in your own bag without looking.', fa: 'کلمهٔ erin یعنی «داخل آن». بدون نگاه کردن دو چیز داخل کیف خودت را نام ببر.' }],
+  ], 'bag-6'),
+  scene('A2', 'cafe', 'Choose your lunch', 'انتخاب ناهار', [
+    ['restaurant-2', [
+      ['Als het kan, zitten we graag buiten.', 'If possible, we’d like to sit outside.', 'اگر ممکنه، دوست داریم بیرون بشینیم.'],
+      ['We zitten liever bij het raam.', 'We’d rather sit by the window.', 'ترجیح می‌دیم کنار پنجره بشینیم.'],
+      ['Is er binnen nog een tafeltje vrij?', 'Is there still a table free inside?', 'هنوز داخل میز خالی دارید؟'],
+    ], { en: 'Als het kan softens a request. After that opening, put the verb before we: zitten we.', fa: 'با Als het kan درخواست ملایم‌تر می‌شود. بعدش فعل را قبل از we بگذار: zitten we.' }],
+    ['restaurant-4', [
+      'restaurant-5',
+      ['Kan ik de soep ook zonder room krijgen?', 'Can I get the soup without cream?', 'می‌تونم سوپ رو بدون خامه بگیرم؟'],
+      ['Krijgen we er brood bij?', 'Do we get bread with it?', 'همراهش نان هم می‌دن؟'],
+    ], { en: 'Zit er … in? asks about ingredients. Krijgen we er … bij? asks what comes on the side.', fa: 'با Zit er … in? دربارهٔ مواد غذا و با Krijgen we er … bij? دربارهٔ مخلفات بپرس.' }],
+    [{ after: [
+      ['Nee, hij is vegetarisch. Wat mag het zijn?', 'No, it’s vegetarian. What will you have?', 'نه، گیاهیه. چی میل دارید؟'],
+      ['Ja, we kunnen de room weglaten. Wat mag het zijn?', 'Yes, we can leave out the cream. What will you have?', 'بله، می‌تونیم خامه نریزیم. چی میل دارید؟'],
+      ['Ja, er zit brood bij. Wat mag het zijn?', 'Yes, it comes with bread. What will you have?', 'بله، همراهش نان هست. چی میل دارید؟'],
+    ] }, [
+      ['Dan neem ik de soep.', 'Then I’ll have the soup.', 'پس من سوپ می‌خورم.'],
+      ['Ik ga toch voor de salade.', 'I’ll go for the salad after all.', 'نظرم عوض شد، سالاد می‌گیرم.'],
+      ['Ik wil graag nog even nadenken.', 'I’d like a little more time to think.', 'می‌خوام کمی بیشتر فکر کنم.'],
+    ], { en: 'With dan, the verb comes before ik. Toch signals a change of mind.', fa: 'بعد از dan فعل قبل از ik می‌آید. با toch نشان می‌دهی نظرت عوض شده.' }],
+  ], { after: [
+    ['Prima, de soep komt eraan.', 'Great, the soup is on its way.', 'بسیار خوب، سوپ رو الان میارم.'],
+    ['Een salade, komt eraan!', 'One salad, coming right up!', 'یک سالاد، الان میارم!'],
+    ['Natuurlijk, ik kom zo terug.', 'Of course, I’ll be back shortly.', 'حتماً، کمی دیگه برمی‌گردم.'],
+  ] }),
+  scene('A2', 'market', 'Shop for fruit', 'خرید میوه', [
+    [['Waar bent u naar op zoek?', 'What are you looking for?', 'دنبال چی می‌گردید؟'], [
+      ['Ik zoek appels voor een taart.', 'I’m looking for apples for a pie.', 'برای پای دنبال سیب می‌گردم.'],
+      'market-3',
+      ['Heeft u appels uit de buurt?', 'Do you have locally grown apples?', 'سیب محلی دارید؟'],
+    ], { en: 'Op zoek zijn needs naar. The verb zoeken takes the thing directly: Ik zoek appels.', fa: 'با op zoek zijn از naar استفاده کن ولی بعد از فعل zoeken مستقیم اسم کالا را بگو: Ik zoek appels.' }],
+    [{ after: [
+      ['Deze blijven stevig in de oven. Hoeveel wilt u er?', 'These stay firm in the oven. How many would you like?', 'این‌ها توی فر سفت می‌مونن. چند تا می‌خواهید؟'],
+      ['Deze zijn het zoetst. Hoeveel wilt u er?', 'These are the sweetest. How many would you like?', 'این‌ها از همه شیرین‌ترن. چند تا می‌خواهید؟'],
+      ['Ja, deze komen uit de buurt. Hoeveel wilt u er?', 'Yes, these are local. How many would you like?', 'بله، این‌ها محلی هستن. چند تا می‌خواهید؟'],
+    ] }, [
+      ['Doe er maar vier in een zak.', 'Just put four of them in a bag.', 'چهار تا از اون‌ها رو توی کیسه بذارید.'],
+      ['Ik wil er graag een stuk of zes.', 'I’d like about six of them.', 'حدود شش تا از اون‌ها می‌خوام.'],
+      ['Ik denk dat een kilo genoeg is.', 'I think a kilo is enough.', 'فکر می‌کنم یک کیلو کافیه.'],
+    ], { en: 'When counting, er replaces the apples. Een stuk of zes means roughly six, not exactly six.', fa: 'هنگام شمردن er جای سیب‌ها می‌نشیند. عبارت een stuk of zes یعنی حدود شش، نه دقیقاً شش.' }],
+    ['market-2', [
+      'market-1',
+      ['Zou ik die peren mogen proeven?', 'Could I try those pears?', 'می‌شه اون گلابی‌ها رو امتحان کنم؟'],
+      ['Daar wil ik het graag bij laten.', 'That’s all I’d like, thanks.', 'همین‌ها کافیه، ممنون.'],
+    ], { en: 'Zou ik … mogen? is a polite request. Put the action at the very end: proeven.', fa: 'با Zou ik … mogen? مؤدبانه درخواست کن. فعل اصلی مثل proeven را آخر بگذار.' }],
+  ], { after: [
+    ['De tomaten doe ik er apart bij.', 'I’ll put the tomatoes in separately.', 'گوجه‌ها رو جدا می‌ذارم.'],
+    ['Natuurlijk, hier is een stukje peer.', 'Of course, here’s a slice of pear.', 'حتماً، این هم یک برش گلابی.'],
+    ['Prima, dan is dat alles.', 'All right, that’s everything then.', 'بسیار خوب، پس همین‌هاست.'],
+  ] }),
+  scene('A2', 'station', 'Reroute your trip', 'تغییر مسیر سفر', [
+    [['Uw trein naar Rotterdam rijdt niet.', 'Your train to Rotterdam isn’t running.', 'قطارتون به روتردام حرکت نمی‌کنه.'], [
+      ['Hoe kom ik dan in Rotterdam?', 'How do I get to Rotterdam then?', 'پس چطور به روتردام برسم؟'],
+      ['Kan ik via Den Haag reizen?', 'Can I travel via The Hague?', 'می‌تونم از طریق لاهه برم؟'],
+      ['Is er een rechtstreekse bus?', 'Is there a direct bus?', 'اتوبوس مستقیم هست؟'],
+    ], { en: 'Via introduces an intermediate stop. Rechtstreeks means direct, without a change.', fa: 'با via مسیر میانی را بگو. واژهٔ rechtstreeks یعنی مستقیم، بدون تعویض وسیله.' }],
+    [{ after: [
+      ['U kunt met de trein via Gouda reizen.', 'You can take the train via Gouda.', 'می‌تونید با قطار از طریق خاودا برید.'],
+      ['Ja, neem de trein naar Den Haag.', 'Yes, take the train to The Hague.', 'بله، سوار قطار لاهه بشید.'],
+      ['Nee, neem de trein via Gouda.', 'No, take the train via Gouda.', 'نه، با قطار از طریق خاودا برید.'],
+    ] }, [
+      ['Weet u wanneer die trein vertrekt?', 'Do you know when that train leaves?', 'می‌دونید اون قطار کی حرکت می‌کنه؟'],
+      ['Weet u van welk spoor hij vertrekt?', 'Do you know which track it leaves from?', 'می‌دونید از کدوم خط حرکت می‌کنه؟'],
+      ['Moet ik onderweg overstappen?', 'Do I need to change trains on the way?', 'در مسیر باید قطار عوض کنم؟'],
+    ], { en: 'Compare Wanneer vertrekt die trein? with Weet u wanneer die trein vertrekt? The indirect question ends in the verb.', fa: 'مقایسه کن: Wanneer vertrekt die trein? و Weet u wanneer die trein vertrekt? در سؤال غیرمستقیم فعل آخر می‌آید.' }],
+    [{ after: [
+      ['Over een kwartier. Nog andere vragen?', 'In fifteen minutes. Any other questions?', 'یک ربع دیگه. سؤال دیگه‌ای دارید؟'],
+      ['Van spoor zes. Nog andere vragen?', 'From track six. Any other questions?', 'از خط شش. سؤال دیگه‌ای دارید؟'],
+      ['Ja, één keer. Nog andere vragen?', 'Yes, once. Any other questions?', 'بله، یک بار. سؤال دیگه‌ای دارید؟'],
+    ] }, [
+      ['Blijft mijn kaartje geldig?', 'Will my ticket still be valid?', 'بلیتم هنوز معتبره؟'],
+      ['Waar vind ik de vertrektijden?', 'Where can I find the departure times?', 'ساعت حرکت قطارها رو کجا پیدا کنم؟'],
+      ['Nee, bedankt voor uw hulp.', 'No, thanks for your help.', 'نه، ممنون از کمکتون.'],
+    ], { en: 'Geldig means valid. Blijft … geldig? asks if something will still be valid after a change.', fa: 'واژهٔ geldig یعنی معتبر. با Blijft … geldig? می‌پرسی آیا بعد از تغییر هنوز اعتبار دارد.' }],
+  ], { after: [
+    ['Ja, uw kaartje blijft geldig.', 'Yes, your ticket will still be valid.', 'بله، بلیتتون همچنان معتبره.'],
+    ['Op het grote bord in de hal.', 'On the big board in the hall.', 'روی تابلوی بزرگ توی سالن.'],
+    ['Graag gedaan. Goede reis!', 'You’re welcome. Have a good trip!', 'خواهش می‌کنم. سفر خوبی داشته باشید!'],
+  ] }),
+]
+
+export type Scene = typeof scenes[number]
+export const scenePhrases = scenes.flatMap(s => [
+  ...s.turns.flatMap(turn => [...turn.prompts, ...turn.replies]), ...s.closing,
+])
+export const phrases = [...new Set([...coursePhrases, ...scenePhrases])]

@@ -32,7 +32,8 @@
 :root[data-theme=dark] { color-scheme: dark }
 * { box-sizing: border-box }
 body, h1, h2, p { margin: 0 }
-body { padding-bottom: calc(92px + env(safe-area-inset-bottom)) }
+body { padding: 0 env(safe-area-inset-right) calc(24px + env(safe-area-inset-bottom)) env(safe-area-inset-left) }
+body:has(nav) { padding-bottom: calc(94px + env(safe-area-inset-bottom)) }
 h1, h2, strong { font-weight: 850; line-height: 1.3 }
 h1, h2 { letter-spacing: -.035em }
 h1 { font-size: 1.8rem }
@@ -49,8 +50,8 @@ svg { flex-shrink: 0; vertical-align: middle }
 .lucide { stroke-width: 2.15 }
 [dir="rtl"] .forward { transform: scaleX(-1) }
 .wrap { width: min(1112px, 100% - 32px); margin-inline: auto }
-.top { background: var(--surface); border-bottom: 1px solid var(--border); margin-bottom: 18px }
-.bar, .brand, nav, nav a, .tools, .streak, .language, .primary, .level, .row, .thumb,
+.top { background: var(--surface); border-bottom: 1px solid var(--border); margin-bottom: 14px; padding-top: env(safe-area-inset-top) }
+.bar, .brand, nav, nav a, .tools, .streak, .language, .primary, .resume, .row, .thumb,
 .duration, .circle, .daily-header, .noun, .meanings, .icon, .actions, .filters, .search,
 .path-title, .session-title, .phrase-head, .feedback > strong, .tip, .tiles, .choice {
   display: flex;
@@ -58,7 +59,7 @@ svg { flex-shrink: 0; vertical-align: middle }
 }
 .bar, .path-title, .session-title, .phrase-head, .choice { justify-content: space-between }
 .brand, nav a, .icon, .circle, .thumb, .noun, .meanings, .primary, .tiles { justify-content: center }
-.bar { height: 68px }
+.bar { height: 60px }
 .brand { font-size: 1.9rem; font-weight: 1000; gap: 7px; letter-spacing: -.06em }
 .brand img { width: 31px; height: auto }
 .tools { gap: 4px }
@@ -71,7 +72,8 @@ svg { flex-shrink: 0; vertical-align: middle }
 .language::before { content: ""; width: 1px; height: 24px; background: var(--border); margin-inline-end: 6px }
 nav {
   position: fixed; inset: auto 0 0; z-index: 5; background: var(--surface);
-  border-top: 1px solid var(--border); padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+  padding: 7px max(8px, env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
   box-shadow: 0 -4px 15px #1d345309;
 }
 nav a {
@@ -87,32 +89,19 @@ nav a.active, .filters [aria-pressed=true] { background: var(--pale); color: var
 }
 .primary:disabled { opacity: .5 }
 .primary:active:not(:disabled) { box-shadow: none; transform: translateY(2px) }
-.hero {
-  overflow: hidden; position: relative; isolation: isolate; border-radius: 23px;
-  background: linear-gradient(125deg,light-dark(#e2f2ff,#1c3052),light-dark(#c2e7ff,#284578));
-}
-.welcome { padding: 20px 20px min(41vw, 180px) }
-.canal { position: absolute; z-index: -1; bottom: 0; right: 0; width: 95%; max-width: 404px }
-[dir=rtl] .canal { right: auto; left: 0; transform: scaleX(-1) }
-.level {
-  gap: 8px; background: light-dark(#ffffffd9,#101c32bf); border-radius: 30px; padding: 5px 11px;
-  width: fit-content; color: light-dark(#27466a,#deebff); font-size: .78rem; font-weight: 800;
-}
 .flag { width: 19px; height: 14px; background: linear-gradient(#e54847 33%,white 33% 66%,#305499 66%); border-radius: 3px }
 i { display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: .55 }
-.hero h1 {
-  width: fit-content; display: flex; align-items: center; font-weight: 950;
-  font-size: 2.65rem; line-height: 1.16; gap: 13px; margin-top: 13px;
+.resume {
+  border-radius: 14px; background: var(--pale); color: var(--blue); min-height: 44px;
+  padding: 8px 14px; gap: 8px; font-size: .95rem; font-weight: 850;
 }
-.hero h1 svg { width: 1em }
-.hero p { margin: 3px 0 17px; font-size: .96rem; color: light-dark(#365373,#d1e2ff); font-weight: 650 }
-.dashboard { display: grid; gap: 24px; margin-top: 20px; align-items: start }
+.dashboard { display: grid; gap: 24px; margin-top: 24px; align-items: start }
 .panel {
   background: var(--surface); border: 1px solid var(--border); border-radius: 19px;
   box-shadow: 0 3px 0 #1c324507;
 }
 .daily {
-  grid-row: 1; padding: 8px 16px 12px; background: light-dark(#fff4d8,#362f26); border-color: light-dark(#f8e4b2,#594c37);
+  padding: 8px 16px 12px; background: light-dark(#fff4d8,#362f26); border-color: light-dark(#f8e4b2,#594c37);
   text-align: center; box-shadow: 0 3px 0 light-dark(#e2bd5d18,#090f1b);
 }
 .daily-header { gap: 8px }
@@ -124,7 +113,8 @@ i { display: inline-block; width: 4px; height: 4px; border-radius: 50%; backgrou
   content: ""; position: absolute; z-index: -1; inset: 6% 10% 14%;
   background: light-dark(#ffe7a3,#75552d); border-radius: 50%;
 }
-.picture svg { width: 100% }
+.artwork { display: block; height: auto; filter: drop-shadow(0 4px 3px #14244817); user-select: none }
+.picture .artwork { width: 100% }
 .noun { gap: 10px; font-size: 1.4rem; letter-spacing: -.03em; font-weight: 900 }
 .meanings { gap: 12px; color: var(--gold-text); font-size: 1rem }
 .example { border-top: 1px solid var(--gold-line); padding-top: 5px; color: var(--gold-text); font-size: .93rem }
@@ -135,6 +125,7 @@ i { display: inline-block; width: 4px; height: 4px; border-radius: 50%; backgrou
 .icon svg { width: 21px }
 .listen, .save[aria-pressed=true] { color: var(--blue) }
 .listen { background: var(--pale) }
+.icon.listen.playing { color: white; background: var(--action) }
 .noun .listen { background: var(--surface); width: 40px; height: 40px }
 .example .listen { background: transparent; width: 36px; height: 36px }
 .example .listen svg { width: 18px }
@@ -154,7 +145,7 @@ progress::-moz-progress-bar { background: var(--blue) }
 .thumb.coffee, .thumb.sun, .thumb.train { background: light-dark(#fff0d6,#52402d) }
 .thumb.basket, .thumb.map { background: light-dark(#dbf5ea,#204747) }
 .thumb.health, .thumb.calendar, .thumb.home { background: light-dark(#ffe8e1,#533940) }
-.thumb svg:not(.lucide) { width: 73% }
+.thumb .artwork { width: 89% }
 .row-text { display: grid; margin-inline-end: auto; gap: 1px; justify-items: start; color: var(--muted); font-size: .87rem }
 .row-text strong { font-size: 1.07rem; color: var(--ink) }
 .eyebrow, .counter { font-weight: 850; font-size: .69rem; text-transform: uppercase }
@@ -236,7 +227,7 @@ summary { font-size: .96rem; color: var(--muted); padding: 12px 0 0 }
 .topics a { border-radius: 12px; padding: 10px 2px; display: grid; place-items: center; text-align: center; min-height: 44px; font-size: .88rem; background: var(--surface); border: 1px solid var(--border) }
 .topics .active { color: var(--blue); background: var(--pale); border-color: var(--blue) }
 .gallery button { padding: 12px 6px; display: grid; justify-items: center; gap: 5px }
-.gallery svg, .mini, .word-dialog > svg { display: block; width: 88px; margin: 0 auto 7px }
+.gallery .artwork, .mini, .word-dialog > .artwork { width: min(100%, 112px); margin: 0 auto 7px }
 .gallery small, .sound small { color: var(--muted); font-size: .94rem }
 .practice-links { margin-top: 20px }
 .practice-links .primary { width: 100%; gap: 7px; padding-inline: 5px; font-size: 1rem }
@@ -252,7 +243,7 @@ summary { font-size: .96rem; color: var(--muted); padding: 12px 0 0 }
 body:has(dialog[open]) { overflow: hidden }
 .word-dialog .session-title { padding-inline-start: 7px }
 .word-dialog .phrase { margin-block: 9px }
-.word-dialog > svg { width: min(135px, 16vh) }
+.word-dialog > .artwork { width: min(188px, 21svh) }
 .role { display: flex; gap: 9px; align-items: center; min-height: 44px; margin-top: 4px; cursor: pointer; color: var(--muted); font-size: .94rem }
 .role input { width: 19px; height: 19px; accent-color: var(--action); flex-shrink: 0 }
 .reply { margin-bottom: 15px }
@@ -261,12 +252,29 @@ body:has(dialog[open]) { overflow: hidden }
 .dictation { text-align: center; color: var(--muted) }
 .dictation input { width: 100%; padding: 13px; border-radius: 14px; color: var(--ink); margin-top: 12px; font-size: 1.1rem }
 .feedback .tip { justify-content: space-between; align-items: center }
-.gallery button:nth-child(3n+2), .row:nth-of-type(3n+2) { --drawing: light-dark(#994c77,#e6a2d4) }
-.gallery button:nth-child(3n), .row:nth-of-type(3n) { --drawing: light-dark(#167a69,#68cbb0) }
-.gallery button, .row, .word-dialog, .mini, .daily { --drawing: light-dark(#3569be,#93bbff) }
+@media (prefers-reduced-motion: no-preference) {
+  .word-dialog[open] > .artwork { animation: lift .3s ease-out }
+  .gallery .artwork, .row .artwork { transition: transform .2s ease-out }
+  .gallery button:active .artwork { transform: scale(.92) }
+  @media (hover:hover) {
+    .gallery button:hover .artwork, .row:hover .artwork { transform: translateY(-3px) rotate(-4deg) }
+  }
+  @keyframes lift {
+    from { transform: scale(.75) rotate(-9deg) }
+    65% { transform: scale(1.05) rotate(2deg) }
+  }
+}
 @media (max-width: 380px) {
   nav a { padding-inline: 1px; font-size: .74rem }
   .path-title h2 { font-size: 1.1rem }
+}
+@media (max-height: 610px) {
+  .top { margin-bottom: 8px }
+  .bar { height: 52px }
+}
+@media (max-height: 500px) and (max-width: 819px) and (orientation: landscape) {
+  nav { padding-block: 3px calc(3px + env(safe-area-inset-bottom)) }
+  nav a { flex-direction: row; min-height: 44px; gap: 7px }
 }
 @media (min-width: 580px) {
   .levels button span { display: block }
@@ -303,11 +311,6 @@ body:has(dialog[open]) { overflow: hidden }
   .example:not(.expanded) { display: none }
 }
 @media (min-width: 640px) {
-  .welcome { padding: 28px 32px }
-  .canal { max-width: none; width: 67%; right: -6% }
-  [dir=rtl] .canal { left: -6% }
-  .hero p { max-width: 46%; font-size: 1.05rem }
-  .hero h1 { font-size: 3.2rem }
   .daily { display: grid; grid-template-columns: 1fr 1fr; align-items: center }
   .daily-header { grid-column: 1/-1 }
   .example { border-top: none; border-inline-start: 1px solid var(--gold-line) }
@@ -321,7 +324,7 @@ body:has(dialog[open]) { overflow: hidden }
   .session h1 { font-size: 1.65rem }
 }
 @media (min-width: 820px) {
-  body { padding-bottom: 36px }
+  body, body:has(nav) { padding-bottom: 36px }
   .top { margin-bottom: 32px }
   .bar { height: 80px }
   .brand { font-size: 2.2rem }
@@ -335,26 +338,16 @@ body:has(dialog[open]) { overflow: hidden }
   .daily-header h2 { font-size: 1.22rem }
   .daily-content { flex-direction: column; padding: 12px 0 20px }
   .picture { width: 56%; max-width: 176px }
-  .picture svg { width: 100%; transform: scale(1.05) }
+  .picture .artwork { transform: scale(1.05) }
   .noun { font-size: 1.95rem; gap: 14px }
   .meanings { font-size: 1.13rem; margin-top: 3px }
   .example { padding-top: 14px; border: 0; border-top: 1px solid var(--gold-line); font-size: 1rem }
   .example .noun { font-size: 1.11rem }
   .circle, .chevron { width: 40px; height: 40px }
   .duration { font-size: .92rem }
-  .hero { border-radius: 27px }
-  .canal { width: 68%; right: 0; max-height: 100%; object-fit: contain; object-position: right bottom }
-  [dir=rtl] .canal { left: 0 }
-  .hero h1 { font-size: 3.6rem }
-  .hero p { margin: 6px 0 22px; font-size: 1.12rem; max-width: 44% }
-  .level { font-size: .88rem; padding: 6px 13px }
   .primary { min-height: 51px; padding-inline: 26px; font-size: 1.08rem; gap: 22px }
 }
 @media (min-width: 1024px) {
-  .welcome { padding: 34px 44px 38px }
-  .hero h1 { font-size: 4rem; margin-top: 16px }
-  .hero p { margin: 6px 0 24px; font-size: 1.2rem }
-  .canal { width: 65%; max-height: 96% }
   nav { gap: 8px }
   nav a { padding: 12px 17px; gap: 9px; font-size: 1rem }
   .row { padding: 16px 22px 16px 18px; gap: 20px }

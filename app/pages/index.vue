@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { BookOpen, Bookmark, Compass, Flame, Globe2, Headphones, Image, Keyboard, Layers, Monitor, Moon, RotateCcw, Search, Shuffle, Sun, ChevronRight, SpellCheck, AudioLines } from '@lucide/vue'
-import { lessons, levels, phrases, sounds, topics, words } from '~/course'
+import { lessons, levels, phrases, scenePhrases, scenes, sounds, topics, words } from '~/course'
 
 const { init, progress, fa, t, label, storageError, streak, saved, due, course } = useCourse()
 init()
@@ -12,7 +12,11 @@ useHead(() => ({
     { key: 'light', name: 'theme-color', content: progress.value.theme === 'dark' ? '#101827' : '#fafaf7', media: '(prefers-color-scheme: light)' },
     { key: 'dark', name: 'theme-color', content: progress.value.theme === 'light' ? '#fafaf7' : '#101827', media: '(prefers-color-scheme: dark)' },
   ],
-  link: [{ rel: 'icon', href: `${base}tulp.svg` }],
+  link: [
+    { rel: 'icon', href: `${base}tulp.svg` },
+    { rel: 'apple-touch-icon', href: `${base}tulp.png` },
+    { rel: 'manifest', href: `${base}tulp.webmanifest` },
+  ],
 }))
 
 const nav = computed(() => [
@@ -47,6 +51,7 @@ const mounted = ref(false)
 onMounted(() => { mounted.value = true })
 const mode = computed(() => mounted.value ? modes.value.find(m => m.id === route.query.mode) : undefined)
 const lesson = computed(() => mounted.value ? lessons.find(l => l.id === route.query.lesson) : undefined)
+const scene = computed(() => mounted.value ? scenes.find(s => s.id === route.query.scene) : undefined)
 const tab = computed(() => mode.value ? 'practice' : (mounted.value && route.query.tab) || 'learn')
 const search = ref('')
 const bookFilter = ref('all')
@@ -58,7 +63,7 @@ function normalize(text: string) {
 const results = computed(() => {
   const query = normalize(search.value)
   const source = onlySaved.value ? saved.value : phrases
-  return source.filter(p => (bookFilter.value === 'all' || p.id.startsWith(`${bookFilter.value}-`))
+  return source.filter(p => (bookFilter.value === 'all' || (bookFilter.value === 'scene' ? scenePhrases.includes(p) : p.id.startsWith(`${bookFilter.value}-`)))
     && [p.nl, p.en, p.fa].some(text => normalize(text).includes(query)))
 })
 const limit = ref(24)
@@ -76,10 +81,10 @@ watch(() => route.fullPath, () => {
       <NuxtLink to="/" class="brand" dir="ltr" lang="en">
         <img :src="`${base}tulp.svg`" width="37" height="40" alt="">Tulp
       </NuxtLink>
-      <nav v-if="!lesson && !mode" :aria-label="t('Main', 'اصلی')">
+      <nav v-if="!lesson && !mode && !scene" :aria-label="t('Main', 'اصلی')">
         <NuxtLink v-for="item in nav" :key="item.id"
           :to="item.id === 'learn' ? '/' : { query: { tab: item.id } }"
-          :class="{ active: tab === item.id }">
+          :class="{ active: tab === item.id }" :aria-current="tab === item.id ? 'page' : undefined">
           <component :is="item.icon" :size="21" />{{ item.label }}
           <span v-if="item.id === 'practice' && due.length" class="badge">{{ due.length }}</span>
         </NuxtLink>
@@ -107,7 +112,8 @@ watch(() => route.fullPath, () => {
   </header>
   <main ref="main" tabindex="-1" class="wrap">
     <p v-if="storageError" role="alert">{{ t('Storage unavailable. Progress will only last for this visit.', 'ذخیره‌سازی ممکن نیست. پیشرفت فقط تا پایان این بازدید حفظ می‌شود.') }}</p>
-    <StudySession v-if="lesson || mode" :key="route.fullPath" :lesson="lesson" :mode="mode" />
+    <SceneSession v-if="scene" :key="scene.id" :scene="scene" />
+    <StudySession v-else-if="lesson || mode" :key="route.fullPath" :lesson="lesson" :mode="mode" />
     <ExploreCourse v-else-if="tab === 'explore'" />
     <section v-else-if="tab === 'practice'" class="narrow">
       <h1>{{ t('Practice', 'تمرین') }}</h1>
@@ -135,6 +141,7 @@ watch(() => route.fullPath, () => {
       </div>
       <select v-model="bookFilter" class="panel topic" :aria-label="t('Filter by lesson', 'انتخاب درس')">
         <option value="all">{{ t('All lessons and words', 'همهٔ درس‌ها و واژه‌ها') }}</option>
+        <option value="scene">{{ t('Utrecht conversations', 'مکالمه‌های اوترخت') }}</option>
         <option value="word">{{ t('Picture dictionary', 'فرهنگ تصویری') }}</option>
         <option value="example">{{ t('Example sentences', 'جمله‌های نمونه') }}</option>
         <option value="sound">{{ t('Sound pairs', 'تشخیص صداها') }}</option>

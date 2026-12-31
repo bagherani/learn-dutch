@@ -18,6 +18,7 @@ if (props.lesson) {
   if (level && level.id !== (progress.value.level ?? 'A0')) progress.value.level = level.id
 }
 const rolePlay = ref(false)
+const recording = ref(false)
 const totalPairs = props.lesson?.tips.length ?? 0
 const pair = ref(0)
 const currentPair = computed(() => props.lesson?.phrases.slice(pair.value * 2, pair.value * 2 + 2))
@@ -79,14 +80,17 @@ function finishQuestion(correct: boolean) {
       <h2>{{ rolePlay ? t('Listen and reply in Dutch', 'گوش کن و به هلندی جواب بده') : t('Listen and repeat aloud', 'گوش کن و با صدای بلند تکرار کن') }}</h2>
       <label class="role"><input v-model="rolePlay" type="checkbox"> {{ t('Hide replies for speaking practice', 'مخفی کردن جواب‌ها برای تمرین مکالمه') }}</label>
       <template v-for="(line, i) in currentPair" :key="line.id">
-        <details v-if="rolePlay && i === 1" class="reply">
-          <summary>{{ t('Your turn. Say this, then tap to check:', 'نوبت توست. این را بگو و بعد جواب را ببین:') }} <strong>{{ label(line) }}</strong></summary>
-          <PhraseCard :phrase="line" />
-        </details>
-        <PhraseCard v-else :phrase="line" />
+        <template v-if="rolePlay && i === 1">
+          <details class="reply">
+            <summary>{{ t('Your turn. Say this, then tap to check:', 'نوبت توست. این را بگو و بعد جواب را ببین:') }} <strong>{{ label(line) }}</strong></summary>
+            <PhraseCard :phrase="line" :inert="recording" />
+          </details>
+          <VoiceReply v-model:busy="recording" />
+        </template>
+        <PhraseCard v-else :phrase="line" :inert="recording" />
       </template>
       <div class="tip"><Lightbulb :size="23" /> <span>{{ label(tip) }}</span></div>
-      <button class="primary" @click="advance">
+      <button class="primary" :disabled="recording" @click="advance">
         {{ pair + 1 === totalPairs ? t('Start practice', 'شروع تمرین') : t('Continue', 'ادامه') }}
         <ArrowRight class="forward" />
       </button>
