@@ -125,8 +125,8 @@ watch(() => route.fullPath, () => {
             </button>
           </div>
         </details>
-        <button class="language" :lang="fa ? 'en' : 'fa'" @click="progress.persian = !fa">
-          <Globe2 :size="19" />{{ fa ? 'English' : 'فارسی' }}
+        <button class="language" :lang="fa ? 'en' : 'fa'" :aria-label="t('Switch language', 'تغییر زبان')" @click="progress.persian = !fa">
+          <Globe2 :size="19" /><span class="language-label">{{ fa ? 'English' : 'فارسی' }}</span>
         </button>
       </div>
     </div>
@@ -162,7 +162,7 @@ watch(() => route.fullPath, () => {
       </div>
       <select v-model="bookFilter" class="panel topic" :aria-label="t('Filter by lesson', 'انتخاب درس')">
         <option value="all">{{ t('All lessons and words', 'همهٔ درس‌ها و واژه‌ها') }}</option>
-        <option value="scene">{{ t('Utrecht conversations', 'مکالمه‌های اوترخت') }}</option>
+        <option value="scene">{{ t('City conversations', 'مکالمه‌های شهری') }}</option>
         <option value="word">{{ t('Picture dictionary', 'فرهنگ تصویری') }}</option>
         <option value="example">{{ t('Example sentences', 'جمله‌های نمونه') }}</option>
         <option value="sound">{{ t('Sound pairs', 'تشخیص صداها') }}</option>

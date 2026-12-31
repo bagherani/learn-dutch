@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340">
+  <style>
+    .night { display: none }
+    @media (prefers-color-scheme: dark) {
+      .day { display: none }
+      .night { display: inline }
+      .sky { fill: #203b61 }
+      .ground { fill: #34445f }
+      .glass { fill: #f6c768 }
+      .tree { fill: #33765f }
+    }
+  </style>
+  <rect class="sky" width="760" height="340" fill="#a8d8f4"/>
+  <circle class="day" cx="640" cy="65" r="32" fill="#ffdb82"/>
+  <circle class="night" cx="640" cy="65" r="25" fill="#f7edc1"/>
+  <path class="ground" fill="#e8c29a" d="M0 246h760v94H0z"/>
+  <path fill="#d9a982" d="M0 260h760v12H0z"/>
+  <g fill="#76b5bd">
+    <path d="M20 245V115l76-50 77 50v130z"/>
+    <path d="M583 245V105l73-43 83 43v140z"/>
+  </g>
+  <g fill="#f5e8ca">
+    <path d="M20 115 96 65l77 50v10H20zM583 105l73-43 83 43v10H583z"/>
+    <path d="M43 142h23v36H43zm45 0h23v36H88zm45 0h23v36h-23zm468-8h23v37h-23zm46 0h23v37h-23zm46 0h23v37h-23z"/>
+  </g>
+  <path fill="#e7795e" d="M202 130 380 44l178 86v130H202z"/>
+  <path fill="#f3d5a1" d="M188 132 380 36l192 96v15H188z"/>
+  <path fill="#f7ead0" d="M225 151h310v20H225zM225 204h310v13H225z"/>
+  <path fill="#cb6553" d="M239 171h282v33H239zM239 217h282v28H239z"/>
+  <g class="glass" fill="#69a9b7">
+    <path d="M255 178h38v25h-38zm69 0h38v25h-38zm138 0h38v25h-38zm-207 45h47v22h-47zm67 0h47v22h-47zm94 0h47v22h-47zm67 0h47v22h-47z"/>
+    <path d="M365 178q15-22 30 0v25h-30z"/>
+  </g>
+  <g fill="none" stroke="#f8e9c9" stroke-width="5">
+    <path d="M274 178v25m69-25v25m138-25v25m-202 19v22m67-22v22m94-22v22m67-22v22"/>
+    <path d="M380 176v29m-15-14h30"/>
+  </g>
+  <path fill="#a64f49" d="M350 245v-38q30-34 60 0v38z"/>
+  <path fill="#eacb91" d="M360 245v-35q20-24 40 0v35z"/>
+  <g class="tree" fill="#65a967">
+    <circle cx="126" cy="206" r="36"/><circle cx="604" cy="207" r="38"/>
+    <circle cx="146" cy="184" r="28"/><circle cx="584" cy="181" r="30"/>
+  </g>
+  <g fill="#815443"><path d="M117 210h14v58h-14zm480-2h15v60h-15z"/></g>
+  <path fill="#f6e8c8" d="M0 272h760v8H0z"/>
+  <path fill="#b78362" d="M0 310h760v6H0z"/>
+  <g fill="#335a6c">
+    <circle cx="325" cy="276" r="6"/><path d="M321 282h8l7 26h-22z"/>
+    <circle cx="455" cy="277" r="6"/><path d="M451 283h8l7 25h-22z"/>
+  </g>
+  <g class="night" fill="#ffe3a1">
+    <path d="M47 147h15v25H47zm45 0h15v25H92zm468-4h15v27h-15zm46 0h15v27h-15z"/>
+  </g>
+</svg>

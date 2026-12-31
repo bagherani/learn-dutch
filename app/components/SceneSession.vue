@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ArrowRight, Check, CheckCheck, Lightbulb, Mic, Play, Square, X } from '@lucide/vue'
-import { places, words, type Phrase, type Scene } from '~/course'
+import { cities, places, words, type Phrase, type Scene } from '~/course'
 
 const { scene } = defineProps<{ scene: Scene }>()
 const { t, label, progress, today, visits, nextStop, record } = useCourse()
@@ -9,6 +9,7 @@ progress.value.level = scene.level
 const { turns, closing } = planScene(scene, progress.value.reviews, today.value, visits(scene))
 const choices = turns.map(turn => shuffle(turn.replies))
 const place = places.find(p => p.id === scene.place)!
+const city = cities.find(c => c.id === scene.city)!
 const onward = computed(() => nextStop(scene))
 const index = ref(0)
 const turn = computed(() => turns[index.value])
@@ -109,7 +110,7 @@ onBeforeUnmount(() => {
           <Artwork :art="object.art" /> {{ object.noun.nl }} <Listen :phrase="object.noun" />
         </div>
         <div v-if="!turn" class="stamp" dir="ltr" lang="nl">
-          Utrecht <CheckCheck :size="26" /> {{ scene.level }}
+          {{ label(city) }} <CheckCheck :size="26" /> {{ scene.level }}
         </div>
         <div class="speech" :class="{ mine: playing && position % 2 }" aria-live="polite">
           <span v-if="playing" class="eyebrow">{{ position % 2 ? t('You', 'تو') : label(place) }} · <bdi dir="ltr">{{ position + 1 }} / {{ transcript.length }}</bdi></span>

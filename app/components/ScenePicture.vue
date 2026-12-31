@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import type { Scene } from '~/course'
+import { places, type Scene } from '~/course'
 
 const props = defineProps<{ scene: Scene }>()
 const { progress } = useCourse()
 const base = useRuntimeConfig().app.baseURL
-const path = computed(() => `${base}utrecht/${props.scene.place}`)
+const image = computed(() => places.find(p => p.id === props.scene.place)!.image)
+const vector = computed(() => image.value.endsWith('.svg'))
 const night = computed(() => {
   if (!progress.value.theme) return '(prefers-color-scheme: dark)'
   return progress.value.theme === 'dark' ? 'all' : 'not all'
@@ -13,8 +14,8 @@ const night = computed(() => {
 
 <template>
   <picture class="streetscape">
-    <source :media="night" :srcset="`${path}-night.webp`">
-    <img :src="`${path}.webp`" width="1440" height="900" fetchpriority="high" draggable="false" alt="">
+    <source v-if="!vector" :media="night" :srcset="`${base}${image}-night.webp`">
+    <img :src="`${base}${image}${vector ? '' : '.webp'}`" width="1440" height="900" fetchpriority="high" draggable="false" alt="">
   </picture>
 </template>
 

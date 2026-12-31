@@ -6,8 +6,9 @@ const model = 'lfm3-omni:2b'
 const directory = new URL('../public/audio/', import.meta.url)
 const check = process.argv[2] === '--check'
 const targets = process.argv.slice(check ? 3 : 2)
-const numbers = { twee: 2, drie: 3, vier: 4, vijf: 5, zes: 6, zeven: 7, acht: 8, negen: 9, tien: 10, twaalf: 12, dertig: 30, zeshonderd: 600 }
-const normalize = text => text.toLowerCase().replace(/\b\w+\b/g, word => numbers[word] ?? word)
+const numbers = { twee: 2, drie: 3, vier: 4, vijf: 5, zes: 6, zeven: 7, acht: 8, negen: 9, tien: 10, twaalf: 12, twintig: 20, dertig: 30, zeshonderd: 600 }
+const normalize = text => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
+  .replace(/\b\w+\b/g, word => numbers[word] ?? word)
   .replace(/[^a-z0-9]/g, '')
 
 async function request(endpoint, options) {

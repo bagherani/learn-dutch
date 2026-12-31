@@ -94,10 +94,10 @@ nav {
   position: fixed; inset: auto 0 0; z-index: 5; background: var(--surface);
   border-top: 1px solid var(--border);
   padding: 7px max(8px, env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
-  box-shadow: 0 -4px 15px #1d345309;
+  box-shadow: 0 -4px 15px #1d345309; width: 100%; min-width: 0;
 }
 nav a {
-  flex: 1; position: relative; gap: 3px; flex-direction: column; padding: 7px;
+  flex: 1; min-width: 0; position: relative; gap: 3px; flex-direction: column; padding: 7px;
   border-radius: 13px; font-size: .8rem; font-weight: 800; color: var(--muted);
 }
 nav a.active, .filters [aria-pressed=true] { background: var(--pale); color: var(--blue) }
@@ -287,6 +287,10 @@ body:has(dialog[open]) { overflow: hidden }
 @media (max-width: 380px) {
   nav a { padding-inline: 1px; font-size: .74rem }
   .path-title h2 { font-size: 1.1rem }
+  .language-label { display: none }
+  .language { width: 44px; padding: 0; justify-content: center }
+  .language::before { margin-inline-end: 0 }
+  .sync-panel { position: fixed; top: calc(env(safe-area-inset-top) + 60px); inset-inline-end: 12px }
 }
 @media (max-height: 610px) {
   .top { margin-bottom: 8px }

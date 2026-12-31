@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readdirSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import { test } from 'node:test'
 import { lessons, levels, phrases, places, scenes, topics, units, words } from '../app/course.ts'
 import { matchesDutch, mentionsNoun } from '../app/utils/dutch.ts'
@@ -35,18 +35,25 @@ test('each translated phrase has its own local audio file', () => {
   }
 })
 
-test('each level has nine unique conversations across illustrated places', () => {
+test('each level has 17 unique conversations across Utrecht and Amsterdam', () => {
   for (const { id } of levels) {
     const levelScenes = scenes.filter(scene => scene.level === id)
-    assert.equal(levelScenes.length, 9, id)
-    assert.equal(new Set(levelScenes.map(scene => scene.id)).size, 9, id)
+    assert.equal(levelScenes.length, 17, id)
+    assert.equal(new Set(levelScenes.map(scene => scene.id)).size, 17, id)
+    assert.equal(levelScenes.filter(scene => scene.city === 'utrecht').length, 12, `${id} Utrecht`)
+    assert.equal(levelScenes.filter(scene => scene.city === 'amsterdam').length, 5, `${id} Amsterdam`)
   }
 })
 
 test('every conversation can visit its place, hear its objects and follow every reply branch', () => {
-  const pictures = readdirSync(new URL('../public/utrecht/', import.meta.url))
   for (const place of places) {
-    for (const suffix of ['', '-night']) assert.ok(pictures.includes(`${place.id}${suffix}.webp`))
+    if (place.image.endsWith('.svg')) {
+      assert.ok(existsSync(new URL(`../public/${place.image}`, import.meta.url)), place.image)
+    } else {
+      for (const suffix of ['', '-night']) {
+        assert.ok(existsSync(new URL(`../public/${place.image}${suffix}.webp`, import.meta.url)), place.image)
+      }
+    }
     for (const [art] of place.pins) assert.ok(words.some(w => w.art === art), art)
     for (const { id } of levels) {
       const placeScenes = scenes.filter(s => s.level === id && s.place === place.id)

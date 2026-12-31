@@ -30,7 +30,8 @@ export function useCourse() {
   const next = computed(() => course.value.find(l => !progress.value.completed.includes(l.id)))
   const stops = computed(() => scenes.filter(s => s.level === level.value.id))
   const visits = (scene: Scene) => progress.value.visits?.[scene.id] ?? 0
-  const nextStop = (except?: Scene) => stops.value.filter(s => s.id !== except?.id)
+  const nextStop = (except?: Scene) => stops.value.filter(s => s.id !== except?.id
+    && (!except || s.city === except.city))
     .reduce((a, b) => visits(b) < visits(a) ? b : a)
 
   let activeUserId: string | null = null

@@ -2,9 +2,9 @@
 
 A static Nuxt course for Persian speakers. Switch between English and Persian with the globe button. Choose A0 (12 introductory lessons), A1 (24 everyday lessons) or A2 (24 longer conversations). These are practice tracks, not proficiency tests.
 
-## A minute in Utrecht
+## City conversations
 
-Swipe between six Utrecht places or use the place buttons. Tap a marker to hear and save the Dutch name of an object. Each level has nine conversations, including multiple scenarios at the café, market and station. Choose a reply to match your intention, hear how the person responds, then replay the whole exchange. You can save individual lines in the transcript.
+Choose Utrecht or Amsterdam, then swipe between places or use the place buttons. Tap a marker to hear and save the Dutch name of an object. Each level has 17 conversations: 12 around Utrecht and five in Amsterdam. Choose a reply to match your intention, hear how the person responds, then replay the whole exchange. Some conversations branch on earlier replies. You can save individual lines in the transcript.
 
 The next visit favours due replies, then unfamiliar ones. For a line you’ve learned before, try speaking before showing the choices. If you miss a reply, rebuild it at the end. A visit counts separately from a completed lesson.
 
@@ -24,7 +24,7 @@ Use Node 24. Run `npm ci`, then `npm run dev`. Check with `node --test tests/cou
 
 The course is in [app/course.ts](./app/course.ts). Each phrase ID maps to a committed MP3 in [public/audio](./public/audio); if a Dutch line changes, replace its clip too. The synthetic voices were generated locally with Ollama's `lfm3-omni:2b` Dutch voices, then normalized and encoded with FFmpeg. Neither tool is required to build or run the site. Nunito, Vazirmatn and Lucide are bundled locally ([licenses](./public/licenses)).
 
-In a scene, a string references an existing phrase, while a new translated line gets a clip ID from the scene, turn and position. An `after` cue follows the order of the previous turn’s three replies. Keep that pairing and regenerate affected clips when reordering lines. The day/night [street scenes](./public/utrecht), [miniatures](./public/models) and [Home Screen icon](./public/tulp.png) are original illustrations. The browser loads static images, not a 3D engine. Keep pin positions aligned between both lighting variants.
+In a scene, a string references an existing phrase, while a new translated line gets a clip ID from the scene, turn and position. An `after` cue follows the order of the previous turn’s three replies. Keep that pairing and regenerate affected clips when reordering lines. The day/night Utrecht [street scenes](./public/utrecht), static Amsterdam [city illustrations](./public/amsterdam), [miniatures](./public/models) and [Home Screen icon](./public/tulp.png) are original artwork shipped with the static app. The browser loads static images, not a 3D engine. Keep pin positions aligned with their illustrations.
 
 With the model available locally and Ollama running, `node scripts/audio.mjs` records missing clips. Pass phrase IDs to regenerate specific clips, e.g. `node scripts/audio.mjs map-4`. Use `node scripts/audio.mjs --check` for transcription comparison without overwriting files. Check flagged recordings before publishing; speech recognition can also make mistakes.
 
