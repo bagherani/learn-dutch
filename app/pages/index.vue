@@ -4,29 +4,9 @@ import { lessons, levels, phrases, scenePhrases, scenes, sounds, topics, words }
 
 const {
   init, progress, fa, t, label, storageError, streak, saved, due, course,
-  account, firebaseReady, syncError, syncBusy, transferError, signIn, signOutAccount,
-  importProgress, exportProgress,
+  account, firebaseReady, syncError, syncBusy, signIn, signOutAccount,
 } = useCourse()
 init()
-function readProgressFile(event: Event) {
-  const input = event.currentTarget as HTMLInputElement
-  const file = input.files?.[0]
-  if (!file) return
-  input.value = ''
-  if (file.size > 1_000_000) {
-    transferError.value = t('That backup is too large to import.', 'حجم پشتیبان برای وارد کردن بیش از حد بزرگ است.')
-    return
-  }
-  void file.text().then((text) => {
-    try {
-      importProgress(JSON.parse(text))
-    } catch {
-      transferError.value = t('Could not read that progress backup.', 'خواندن پشتیبان پیشرفت ممکن نشد.')
-    }
-  }).catch(() => {
-    transferError.value = t('Could not read that progress backup.', 'خواندن پشتیبان پیشرفت ممکن نشد.')
-  })
-}
 const route = useRoute()
 const base = useRuntimeConfig().app.baseURL
 useHead(() => ({
@@ -137,21 +117,12 @@ watch(() => route.fullPath, () => {
             <p v-else-if="firebaseReady">{{ t('Sign in with Google to sync progress across devices.', 'برای همگام‌سازی پیشرفت بین دستگاه‌ها با گوگل وارد شو.') }}</p>
             <p v-else>{{ t('Cloud sync is connecting…', 'اتصال به همگام‌سازی ابری…') }}</p>
             <p v-if="syncError" class="sync-error" role="alert">{{ syncError }}</p>
-            <p v-if="transferError" class="sync-error" role="alert">{{ transferError }}</p>
             <button v-if="!account && firebaseReady" class="sync-action" :disabled="syncBusy" @click="signIn">
               {{ t('Continue with Google', 'ادامه با گوگل') }}
             </button>
             <button v-if="account" class="sync-action" :disabled="syncBusy" @click="signOutAccount">
               {{ t('Sign out', 'خروج') }}
             </button>
-            <label class="sync-action">
-              {{ t('Import a progress backup', 'وارد کردن پشتیبان پیشرفت') }}
-              <input type="file" accept="application/json,.json" @change="readProgressFile">
-            </label>
-            <button class="sync-action secondary" @click="exportProgress">
-              {{ t('Download a backup', 'دریافت پشتیبان') }}
-            </button>
-            <small>{{ t('Guest progress stays on this device. Import is always your choice.', 'پیشرفت مهمان روی همین دستگاه می‌ماند. وارد کردن همیشه انتخاب خودت است.') }}</small>
           </div>
         </details>
         <button class="language" :lang="fa ? 'en' : 'fa'" @click="progress.persian = !fa">

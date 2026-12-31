@@ -16,7 +16,7 @@ Each lesson has three exchanges with normal and slow Dutch audio. Hide replies t
 
 The theme follows your device by default. Use the theme icon beside the globe to choose System, Light or Dark.
 
-Practice schedules correct answers for review after 1, 3, 7, 14 and then 30 days. Extra practice before the due date doesn't advance that schedule. Without signing in, progress stays in this browser. Sign in with Google to sync your account's progress through Firestore; each account is isolated by its user ID and the Firestore rules. Guest progress is never silently merged into an account. Use the progress menu to import a backup or download one. Recordings remain in memory on your device and are never uploaded.
+Practice schedules correct answers for review after 1, 3, 7, 14 and then 30 days. Extra practice before the due date doesn't advance that schedule. Without signing in, progress stays in this browser. Sign in with Google to sync your account's progress through Firestore; each account is isolated by its user ID and the Firestore rules. Guest progress is never silently merged into an account. Use the progress menu to sign in or out. Recordings remain in memory on your device and are never uploaded.
 
 ## Development
 
@@ -33,8 +33,6 @@ With the model available locally and Ollama running, `node scripts/audio.mjs` re
 The app is static-only and hosted at <https://learn-dutch-518ef.web.app/>. It uses Firebase Authentication (Google sign-in) and the existing Europe-west4 Firestore database on the Spark plan; it does not use Cloud Functions. Firebase Hosting serves its public client configuration from `/__/firebase/init.json`, so no Firebase config or service-account key is stored in this repository.
 
 Every push to `main` runs tests, generates the static app and deploys Hosting plus Firestore rules. GitHub Actions authenticates with workload identity federation; configure the project and repository identity binding once, without a long-lived key. `npm run deploy` is the equivalent local deploy command.
-
-GitHub Pages is retained only for a small one-time progress exporter at the old site. It reads the existing `tulp:course:1` browser save and downloads it without deleting or uploading it. Open the backup in Tulp on Firebase and choose **Import a progress backup** to transfer it after signing in.
 
 The `unstorage` override avoids a prerendering incompatibility in Nuxt 4.4.5;
 remove it when upgrading to a Nuxt release with the payload cache fix.

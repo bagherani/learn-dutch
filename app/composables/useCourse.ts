@@ -19,7 +19,6 @@ export function useCourse() {
   const firebaseReady = useState('firebaseReady', () => false)
   const syncError = useState('firebaseSyncError', () => '')
   const syncBusy = useState('firebaseSyncBusy', () => false)
-  const transferError = useState('progressTransferError', () => '')
   const fa = computed(() => progress.value.persian)
   const t = (en: string, persian: string) => fa.value ? persian : en
   const label = (text: Text) => t(text.en, text.fa)
@@ -262,25 +261,6 @@ export function useCourse() {
     }
   }
 
-  function importProgress(data: unknown) {
-    transferError.value = ''
-    if (!validProgress(data)) {
-      transferError.value = 'That file is not a valid Tulp progress backup.'
-      return
-    }
-    progress.value = mergeProgress(progress.value, data)
-  }
-
-  function exportProgress() {
-    const file = new Blob([JSON.stringify(progress.value, null, 2)], { type: 'application/json' })
-    const url = URL.createObjectURL(file)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = 'tulp-progress.json'
-    link.click()
-    setTimeout(() => URL.revokeObjectURL(url), 0)
-  }
-
   function record(id: string, correct: boolean) {
     today.value = localDay()
     const data = progress.value
@@ -298,7 +278,7 @@ export function useCourse() {
 
   return {
     progress, level, course, next, stops, visits, nextStop, fa, t, label, today, saved, due, streak,
-    storageError, account, firebaseReady, syncError, syncBusy, transferError, init, signIn,
-    signOutAccount, importProgress, exportProgress, record,
+    storageError, account, firebaseReady, syncError, syncBusy, init, signIn,
+    signOutAccount, record,
   }
 }

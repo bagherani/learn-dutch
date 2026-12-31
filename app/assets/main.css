@@ -85,7 +85,6 @@ svg { flex-shrink: 0; vertical-align: middle }
 .sync-action.secondary { background: var(--pale); color: var(--blue) }
 .sync-action:disabled { opacity: .6 }
 .sync-action:focus-within { outline: 3px solid #ec8c15; outline-offset: 2px }
-.sync-action input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 .sync-panel small { display: block; color: var(--muted); line-height: 1.4 }
 .streak, .language { gap: 6px; font-weight: 800 }
 .streak span { display: none }

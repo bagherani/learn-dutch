@@ -38,21 +38,3 @@ jobs:
           workload_identity_provider: projects/89677163208/locations/global/workloadIdentityPools/tulp-github/providers/github
           service_account: tulp-deploy@learn-dutch-518ef.iam.gserviceaccount.com
       - run: firebase deploy --only hosting,firestore:rules --project learn-dutch-518ef --non-interactive
-
-  legacy-progress-export:
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: docs/legacy-pages
-      - uses: actions/deploy-pages@v5
