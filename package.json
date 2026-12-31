@@ -6,16 +6,23 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
+  "dependencies": {
+    "@fontsource-variable/nunito": "^6.0.2",
+    "@fontsource-variable/vazirmatn": "^6.0.2",
+    "@lucide/vue": "^1.98.0"
+  },
   "devDependencies": {
     "@types/node": "^26.2.0",
     "nuxt": "^4.2.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vue-tsc": "^3.4.5"
   },
   "scripts": {
     "build": "nuxt build",
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "postinstall": "nuxt prepare",
+    "typecheck": "nuxt typecheck",
     "preview": "nuxt preview"
   },
   "overrides": {
