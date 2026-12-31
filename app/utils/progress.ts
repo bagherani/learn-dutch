@@ -72,7 +72,7 @@ export function mergeProgress(local: Progress, remote: Progress, preferLocal = t
     persian: (preferLocal ? local : remote).persian,
     theme: (preferLocal ? local : remote).theme ?? (preferLocal ? remote : local).theme,
     level: (preferLocal ? local : remote).level ?? (preferLocal ? remote : local).level,
-    saved: [...new Set([...remote.saved, ...local.saved])],
+    saved: [...new Set((preferLocal ? local : remote).saved)],
     completed: [...new Set([...remote.completed, ...local.completed])],
     visits: Object.fromEntries([...new Set([...Object.keys(remote.visits ?? {}), ...Object.keys(local.visits ?? {})])]
       .map(id => [id, Math.max(remote.visits?.[id] ?? 0, local.visits?.[id] ?? 0)])),

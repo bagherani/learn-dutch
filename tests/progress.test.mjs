@@ -31,7 +31,7 @@ test('Firestore progress omits undefined optional fields and preserves defined f
   assert.deepEqual(kept.visits, { cafe: 1 })
 })
 
-test('merging two devices preserves distinct progress and prefers the newer settings', () => {
+test('merging two devices resolves bookmarks by the preferred snapshot and preserves other progress', () => {
   const local = {
     ...emptyProgress(),
     persian: true,
@@ -53,7 +53,7 @@ test('merging two devices preserves distinct progress and prefers the newer sett
     streak: 4,
   }
   const merged = mergeProgress(local, remote, true)
-  assert.deepEqual(merged.saved, ['coffee-2', 'coffee-1'])
+  assert.deepEqual(merged.saved, ['coffee-1'])
   assert.deepEqual(merged.completed, ['greeting-2', 'greeting-1'])
   assert.deepEqual(merged.visits, { cafe: 4 })
   assert.deepEqual(merged.reviews['coffee-1'], { level: 2, due: 30 })
@@ -61,5 +61,7 @@ test('merging two devices preserves distinct progress and prefers the newer sett
   assert.equal(merged.theme, 'dark')
   assert.equal(merged.lastDay, 11)
   assert.equal(merged.streak, 4)
+  assert.deepEqual(mergeProgress({ ...local, saved: [] }, remote, true).saved, [])
+  assert.deepEqual(mergeProgress({ ...local, saved: [] }, remote, false).saved, ['coffee-2'])
   assert.equal(mergeProgress(local, remote, false).persian, false)
 })
