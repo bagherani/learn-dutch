@@ -1,9 +1,32 @@
 <script setup lang="ts">
-import { BookOpen, Bookmark, Compass, Flame, Globe2, Headphones, Image, Keyboard, Layers, Monitor, Moon, RotateCcw, Search, Shuffle, Sun, ChevronRight, SpellCheck, AudioLines } from '@lucide/vue'
+import { BookOpen, Bookmark, Compass, Flame, Globe2, Headphones, Image, Keyboard, Layers, Monitor, Moon, RotateCcw, Search, Shuffle, Sun, ChevronRight, SpellCheck, AudioLines, Cloud } from '@lucide/vue'
 import { lessons, levels, phrases, scenePhrases, scenes, sounds, topics, words } from '~/course'
 
-const { init, progress, fa, t, label, storageError, streak, saved, due, course } = useCourse()
+const {
+  init, progress, fa, t, label, storageError, streak, saved, due, course,
+  account, firebaseReady, syncError, syncBusy, transferError, signIn, signOutAccount,
+  importProgress, exportProgress,
+} = useCourse()
 init()
+function readProgressFile(event: Event) {
+  const input = event.currentTarget as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+  input.value = ''
+  if (file.size > 1_000_000) {
+    transferError.value = t('That backup is too large to import.', 'حجم پشتیبان برای وارد کردن بیش از حد بزرگ است.')
+    return
+  }
+  void file.text().then((text) => {
+    try {
+      importProgress(JSON.parse(text))
+    } catch {
+      transferError.value = t('Could not read that progress backup.', 'خواندن پشتیبان پیشرفت ممکن نشد.')
+    }
+  }).catch(() => {
+    transferError.value = t('Could not read that progress backup.', 'خواندن پشتیبان پیشرفت ممکن نشد.')
+  })
+}
 const route = useRoute()
 const base = useRuntimeConfig().app.baseURL
 useHead(() => ({
@@ -104,6 +127,33 @@ watch(() => route.fullPath, () => {
             <option value="dark">{{ t('Dark', 'تیره') }}</option>
           </select>
         </label>
+        <details class="sync-menu">
+          <summary class="sync-toggle icon" :aria-label="account?.email ?? t('Progress sync', 'همگام‌سازی پیشرفت')">
+            <Cloud :size="21" />
+            <span v-if="account" class="sync-dot" :aria-label="t('Signed in', 'وارد شده')" />
+          </summary>
+          <div class="sync-panel" :dir="fa ? 'rtl' : 'ltr'">
+            <p v-if="account">{{ t(`Syncing as ${account.email ?? 'Google account'}.`, `همگام‌سازی با ${account.email ?? 'حساب گوگل'}.`) }}</p>
+            <p v-else-if="firebaseReady">{{ t('Sign in with Google to sync progress across devices.', 'برای همگام‌سازی پیشرفت بین دستگاه‌ها با گوگل وارد شو.') }}</p>
+            <p v-else>{{ t('Cloud sync is connecting…', 'اتصال به همگام‌سازی ابری…') }}</p>
+            <p v-if="syncError" class="sync-error" role="alert">{{ syncError }}</p>
+            <p v-if="transferError" class="sync-error" role="alert">{{ transferError }}</p>
+            <button v-if="!account && firebaseReady" class="sync-action" :disabled="syncBusy" @click="signIn">
+              {{ t('Continue with Google', 'ادامه با گوگل') }}
+            </button>
+            <button v-if="account" class="sync-action" :disabled="syncBusy" @click="signOutAccount">
+              {{ t('Sign out', 'خروج') }}
+            </button>
+            <label class="sync-action">
+              {{ t('Import a progress backup', 'وارد کردن پشتیبان پیشرفت') }}
+              <input type="file" accept="application/json,.json" @change="readProgressFile">
+            </label>
+            <button class="sync-action secondary" @click="exportProgress">
+              {{ t('Download a backup', 'دریافت پشتیبان') }}
+            </button>
+            <small>{{ t('Guest progress stays on this device. Import is always your choice.', 'پیشرفت مهمان روی همین دستگاه می‌ماند. وارد کردن همیشه انتخاب خودت است.') }}</small>
+          </div>
+        </details>
         <button class="language" :lang="fa ? 'en' : 'fa'" @click="progress.persian = !fa">
           <Globe2 :size="19" />{{ fa ? 'English' : 'فارسی' }}
         </button>

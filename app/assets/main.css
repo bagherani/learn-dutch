@@ -66,6 +66,27 @@ svg { flex-shrink: 0; vertical-align: middle }
 .theme { position: relative }
 .theme select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; font: inherit }
 .theme:focus-within { outline: 3px solid #ec8c15 }
+.sync-menu { position: relative }
+.sync-toggle { display: flex; padding: 0; list-style: none }
+.sync-toggle::-webkit-details-marker { display: none }
+.sync-dot { position: absolute; top: 5px; inset-inline-end: 4px; width: 8px; height: 8px; border: 2px solid var(--surface); border-radius: 50%; background: var(--green) }
+.sync-panel {
+  position: absolute; z-index: 8; top: calc(100% + 10px); inset-inline-end: 0;
+  width: min(340px, calc(100vw - 24px)); padding: 16px; border: 1px solid var(--border);
+  border-radius: 16px; background: var(--surface); box-shadow: 0 8px 28px #14244826;
+}
+.sync-panel p { margin: 0 0 10px; overflow-wrap: anywhere }
+.sync-panel .sync-error { color: #b13d2a }
+.sync-action {
+  display: flex; width: 100%; min-height: 44px; align-items: center; justify-content: center;
+  margin: 8px 0; padding: 9px 12px; border-radius: 12px; background: var(--action);
+  color: white; font-weight: 800; text-align: center;
+}
+.sync-action.secondary { background: var(--pale); color: var(--blue) }
+.sync-action:disabled { opacity: .6 }
+.sync-action:focus-within { outline: 3px solid #ec8c15; outline-offset: 2px }
+.sync-action input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+.sync-panel small { display: block; color: var(--muted); line-height: 1.4 }
 .streak, .language { gap: 6px; font-weight: 800 }
 .streak span { display: none }
 .language { font-size: .94rem; min-height: 44px; gap: 8px }

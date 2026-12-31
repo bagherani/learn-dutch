@@ -1,4 +1,4 @@
-name: Deploy to GitHub Pages
+name: Deploy Tulp
 
 on:
   push:
@@ -9,12 +9,16 @@ permissions:
   contents: read
 
 concurrency:
-  group: pages
+  group: firebase-hosting
   cancel-in-progress: false
 
 jobs:
-  build:
+  deploy:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v7
         with:
@@ -24,22 +28,31 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - run: npx nuxt build --preset github_pages
-        env:
-          NUXT_APP_BASE_URL: /${{ github.event.repository.name }}/
-      - uses: actions/upload-pages-artifact@v5
+      - run: npm install --global firebase-tools@15.8.0
+      - run: node --test tests/course.test.mjs tests/progress.test.mjs
+      - run: npm run typecheck
+      - run: npm run test:rules
+      - run: npm run generate
+      - uses: google-github-actions/auth@v3.1.0
         with:
-          path: .output/public
+          workload_identity_provider: projects/89677163208/locations/global/workloadIdentityPools/tulp-github/providers/github
+          service_account: tulp-deploy@learn-dutch-518ef.iam.gserviceaccount.com
+      - run: firebase deploy --only hosting,firestore:rules --project learn-dutch-518ef --non-interactive
 
-  deploy:
-    needs: build
+  legacy-progress-export:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - id: deployment
-        uses: actions/deploy-pages@v5
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs/legacy-pages
+      - uses: actions/deploy-pages@v5

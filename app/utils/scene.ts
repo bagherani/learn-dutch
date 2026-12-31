@@ -1,5 +1,5 @@
 import type { Phrase, Scene } from '~/course'
-import type { Review } from '~/composables/useCourse'
+import type { Review } from '~/utils/progress'
 
 export function planScene(scene: Scene, reviews: Record<string, Review>, today: number, visits: number) {
   function priority(reply: Phrase) {

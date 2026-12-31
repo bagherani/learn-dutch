@@ -9,9 +9,11 @@
   "dependencies": {
     "@fontsource-variable/nunito": "^6.0.2",
     "@fontsource-variable/vazirmatn": "^6.0.2",
-    "@lucide/vue": "^1.98.0"
+    "@lucide/vue": "^1.98.0",
+    "firebase": "^12.19.0"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.2",
     "@types/node": "^26.2.0",
     "nuxt": "^4.2.0",
     "typescript": "^6.0.3",
@@ -19,9 +21,11 @@
   },
   "scripts": {
     "build": "nuxt build",
+    "deploy": "npm run generate && npx --yes firebase-tools@15.8.0 deploy --only hosting,firestore:rules --project learn-dutch-518ef --non-interactive",
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "postinstall": "nuxt prepare",
+    "test:rules": "firebase emulators:exec --project learn-dutch-rules-test --only firestore \"node --test tests/firestore.rules.test.mjs\"",
     "typecheck": "nuxt typecheck",
     "preview": "nuxt preview"
   },

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fafaf7">
+<title>Move your Tulp progress</title>
+<style>
+  :root { color-scheme: light dark; font: 17px/1.6 system-ui, sans-serif; background: #fafaf7; color: #192b49 }
+  body { box-sizing: border-box; max-width: 38rem; margin: auto; padding: 2rem 1.25rem }
+  main { padding: 1.5rem; border: 1px solid #dfe4ec; border-radius: 1.25rem; background: white }
+  h1 { line-height: 1.2 }
+  p { color: #5e6e87 }
+  button, a { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; margin: .4rem .3rem .4rem 0; padding: .6rem 1rem; border: 0; border-radius: .8rem; background: #235ee8; color: white; font: inherit; font-weight: 700; text-decoration: none }
+  a { background: #eaf1ff; color: #235ee8 }
+  button:focus-visible, a:focus-visible { outline: 3px solid #ec8c15; outline-offset: 3px }
+  @media (prefers-color-scheme: dark) { :root { background: #101827; color: #f1f5ff } main { background: #1a263a; border-color: #33425a } p { color: #b3c1d8 } }
+</style>
+<main>
+  <h1>Move your Tulp progress</h1>
+  <p>Your progress is still stored in this browser. Download a copy, then import it in Tulp on Firebase after signing in. This page never uploads or deletes your data.</p>
+  <button id="export" type="button">Download my progress</button>
+  <a href="https://learn-dutch-518ef.web.app/">Open Tulp</a>
+  <p id="status" role="status"></p>
+</main>
+<script>
+  const key = 'tulp:course:1'
+  const status = document.querySelector('#status')
+  document.querySelector('#export').addEventListener('click', () => {
+    const data = localStorage.getItem(key)
+    if (!data) {
+      status.textContent = 'No saved Tulp progress was found in this browser.'
+      return
+    }
+    const file = new Blob([data], { type: 'application/json' })
+    const url = URL.createObjectURL(file)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'tulp-progress.json'
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(url), 0)
+    status.textContent = 'Backup downloaded. Your original progress remains here.'
+  })
+</script>
+</html>

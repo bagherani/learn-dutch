@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedInAs(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function validProgress(progress) {
+      return progress is map
+        && progress.keys().hasOnly([
+          'persian', 'theme', 'level', 'saved', 'completed', 'visits',
+          'reviews', 'lastDay', 'streak'
+        ])
+        && progress.keys().hasAll([
+          'persian', 'saved', 'completed', 'reviews', 'lastDay', 'streak'
+        ])
+        && progress.persian is bool
+        && (!progress.keys().hasAny(['theme']) || progress.theme in ['light', 'dark'])
+        && (!progress.keys().hasAny(['level']) || progress.level is string)
+        && progress.saved is list
+        && progress.saved.size() <= 583
+        && progress.completed is list
+        && progress.completed.size() <= 60
+        && (!progress.keys().hasAny(['visits']) || progress.visits is map)
+        && (!progress.keys().hasAny(['visits']) || progress.visits.size() <= 9)
+        && progress.reviews is map
+        && progress.reviews.size() <= 583
+        && progress.lastDay is int
+        && progress.lastDay >= 0
+        && progress.streak is int
+        && progress.streak >= 0;
+    }
+
+    match /users/{userId}/progress/{documentId} {
+      allow read: if signedInAs(userId) && documentId == 'course';
+      allow create, update: if signedInAs(userId)
+        && documentId == 'course'
+        && request.resource.data.keys().hasOnly(['progress', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['progress', 'updatedAt'])
+        && validProgress(request.resource.data.progress)
+        && request.resource.data.updatedAt is int
+        && request.resource.data.updatedAt >= 0;
+      allow delete: if false;
+    }
+  }
+}
