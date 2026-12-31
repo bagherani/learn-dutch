@@ -35,13 +35,13 @@ test('each translated phrase has its own local audio file', () => {
   }
 })
 
-test('each level has 17 unique conversations across Utrecht and Amsterdam', () => {
+test('each level has 20 unique conversations across Utrecht and Amsterdam', () => {
   for (const { id } of levels) {
     const levelScenes = scenes.filter(scene => scene.level === id)
-    assert.equal(levelScenes.length, 17, id)
-    assert.equal(new Set(levelScenes.map(scene => scene.id)).size, 17, id)
-    assert.equal(levelScenes.filter(scene => scene.city === 'utrecht').length, 12, `${id} Utrecht`)
-    assert.equal(levelScenes.filter(scene => scene.city === 'amsterdam').length, 5, `${id} Amsterdam`)
+    assert.equal(levelScenes.length, 20, id)
+    assert.equal(new Set(levelScenes.map(scene => scene.id)).size, 20, id)
+    assert.equal(levelScenes.filter(scene => scene.city === 'utrecht').length, 13, `${id} Utrecht`)
+    assert.equal(levelScenes.filter(scene => scene.city === 'amsterdam').length, 7, `${id} Amsterdam`)
   }
 })
 

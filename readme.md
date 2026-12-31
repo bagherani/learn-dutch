@@ -4,7 +4,7 @@ A static Nuxt course for Persian speakers. Switch between English and Persian wi
 
 ## City conversations
 
-Choose Utrecht or Amsterdam, then swipe between places or use the place buttons. Tap a marker to hear and save the Dutch name of an object. Each level has 17 conversations: 12 around Utrecht and five in Amsterdam. Choose a reply to match your intention, hear how the person responds, then replay the whole exchange. Some conversations branch on earlier replies. You can save individual lines in the transcript.
+Choose Utrecht or Amsterdam, then swipe between places or use the place buttons. Tap a marker to hear and save the Dutch name of an object. Each level has 20 conversations: 13 around Utrecht and seven in Amsterdam. Choose a reply to match your intention, hear how the person responds, then replay the whole exchange. Some conversations branch on earlier replies. You can save individual lines in the transcript.
 
 The next visit favours due replies, then unfamiliar ones. For a line you’ve learned before, try speaking before showing the choices. If you miss a reply, rebuild it at the end. A visit counts separately from a completed lesson.
 

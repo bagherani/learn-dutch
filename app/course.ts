@@ -2049,6 +2049,171 @@ export const scenes = [
       ['Kunt u ook zeggen waar ik kan uitstappen?', 'Could you also tell me where I should get off?', 'می‌شه بگید کجا باید پیاده بشم؟'],
     ], { en: 'Hervatten means to resume. Uitstappen means to get off a vehicle.', fa: 'Hervatten یعنی ازسرگرفتن و uitstappen یعنی پیاده‌شدن.' }],
   ], ['Bedankt voor uw geduld. Goede reis verder!', 'Thank you for your patience. Have a good rest of your trip!', 'ممنون از صبرتون. ادامهٔ سفر خوبی داشته باشید!'], 'tram-disruption'),
+  scene('A0', 'cafe', 'Pay for your order', 'پرداخت سفارش', [
+    [['Wilt u samen of apart betalen?', 'Would you like to pay together or separately?', 'با هم حساب می‌کنید یا جدا؟'], [
+      ['Samen, alstublieft.', 'Together, please.', 'با هم، لطفاً.'],
+      ['Apart, graag.', 'Separately, please.', 'جداگانه، لطفاً.'],
+      ['Ik betaal voor ons allebei.', 'I’ll pay for both of us.', 'من برای هر دومون پرداخت می‌کنم.'],
+    ], { en: 'Samen means together; apart means separately. Allebei means both.', fa: 'Samen یعنی با هم، apart یعنی جدا و allebei یعنی هر دو.' }],
+    [['Hoe wilt u betalen?', 'How would you like to pay?', 'چطور پرداخت می‌کنید؟'], [
+      ['Met mijn pinpas.', 'With my bank card.', 'با کارت بانکی‌ام.'],
+      ['Contant, alstublieft.', 'In cash, please.', 'نقدی، لطفاً.'],
+      ['Kan ik met mijn telefoon betalen?', 'Can I pay with my phone?', 'می‌تونم با گوشیم پرداخت کنم؟'],
+    ], { en: 'Met means with. Contant means in cash.', fa: 'Met یعنی «با» و contant یعنی «نقدی».' }],
+    [['Wilt u de bon meenemen?', 'Would you like to take the receipt?', 'رسید رو می‌برید؟'], [
+      ['Ja, dank u.', 'Yes, thank you.', 'بله، ممنون.'],
+      ['Nee, dat hoeft niet.', 'No, that’s not necessary.', 'نه، لازم نیست.'],
+      ['Kan ik de rekening digitaal krijgen?', 'Can I receive the bill digitally?', 'می‌تونم صورتحساب رو دیجیتالی دریافت کنم؟'],
+    ], { en: 'Dat hoeft niet is a polite way to say something is not necessary.', fa: 'Dat hoeft niet روشی مؤدبانه برای گفتن «لازم نیست» است.' }],
+  ], ['Tot ziens!', 'See you!', 'خداحافظ!'], 'pay-bill'),
+  scene('A0', 'canal', 'Find a bridge by the canal', 'پیداکردن پل کنار کانال', [
+    [['Hoe kom ik bij de brug?', 'How do I get to the bridge?', 'چطور به پل برسم؟'], [
+      ['Loop rechtdoor langs het water.', 'Walk straight ahead along the water.', 'در امتداد آب مستقیم بروید.'],
+      ['Sla linksaf bij het rode huis.', 'Turn left at the red house.', 'کنار خانهٔ قرمز به چپ بپیچید.'],
+      ['De brug is achter het plein.', 'The bridge is behind the square.', 'پل پشت میدانه.'],
+    ], { en: 'Rechtdoor means straight ahead. Sla linksaf means turn left.', fa: 'Rechtdoor یعنی مستقیم و sla linksaf یعنی به چپ بپیچ.' }],
+    [['Is het ver lopen?', 'Is it a long walk?', 'پیاده راه زیادیه؟'], [
+      ['Nee, ongeveer vijf minuten.', 'No, about five minutes.', 'نه، حدود پنج دقیقه.'],
+      ['Het is vlakbij, aan de overkant.', 'It’s nearby, across the way.', 'نزدیکه، اون طرفه.'],
+      ['U kunt ook de tram nemen.', 'You can also take the tram.', 'می‌تونید تراموا هم سوار بشید.'],
+    ], { en: 'Vlakbij means nearby. Ongeveer means about.', fa: 'Vlakbij یعنی نزدیک و ongeveer یعنی حدوداً.' }],
+    [['Wilt u de route op de kaart zien?', 'Would you like to see the route on the map?', 'می‌خواهید مسیر رو روی نقشه ببینید؟'], [
+      ['Ja, kunt u hem even aanwijzen?', 'Yes, could you point it out?', 'بله، می‌شه نشونم بدید؟'],
+      ['Nee, ik denk dat ik het kan vinden.', 'No, I think I can find it.', 'نه، فکر کنم پیداش کنم.'],
+      ['Ja. Is de brug open voor fietsers?', 'Yes. Is the bridge open to cyclists?', 'بله. پل برای دوچرخه‌سوارها بازه؟'],
+    ], { en: 'Aanwijzen means to point out. Fietser means cyclist.', fa: 'Aanwijzen یعنی نشان‌دادن و fietser یعنی دوچرخه‌سوار.' }],
+  ], ['U kunt de toren vanaf de brug goed zien.', 'You can see the tower clearly from the bridge.', 'از روی پل می‌تونید برج رو خوب ببینید.'], 'canal-directions'),
+  scene('A0', 'museum', 'Ask when the museum opens', 'پرسیدن ساعت بازشدن موزه', [
+    [['Hoe laat gaat het museum open?', 'What time does the museum open?', 'موزه چه ساعتی باز می‌شه؟'], [
+      ['Om tien uur.', 'At ten o’clock.', 'ساعت ده.'],
+      ['Vandaag zijn we al open.', 'We’re already open today.', 'امروز از قبل بازیم.'],
+      ['Morgen openen we om negen uur.', 'Tomorrow we open at nine.', 'فردا ساعت نه باز می‌کنیم.'],
+    ], { en: 'Openen means to open. Vandaag means today; morgen means tomorrow.', fa: 'Openen یعنی بازشدن، vandaag یعنی امروز و morgen یعنی فردا.' }],
+    [['Kan ik nu al naar binnen?', 'Can I go inside now?', 'الان می‌تونم وارد بشم؟'], [
+      ['Ja, de deuren zijn open.', 'Yes, the doors are open.', 'بله، درها بازن.'],
+      ['De ingang gaat zo open.', 'The entrance will open shortly.', 'ورودی تا چند لحظهٔ دیگه باز می‌شه.'],
+      ['U kunt alvast een kaartje kopen.', 'You can buy a ticket in the meantime.', 'می‌تونید تا اون موقع بلیت بخرید.'],
+    ], { en: 'Alvast means in advance or in the meantime. Zo means shortly here.', fa: 'Alvast یعنی از قبل یا تا آن موقع؛ اینجا zo یعنی به‌زودی.' }],
+    [['Wilt u uw jas in de garderobe laten?', 'Would you like to leave your coat in the cloakroom?', 'می‌خواهید کتتون رو در رختکن بگذارید؟'], [
+      ['Ja, waar kan ik hem ophalen?', 'Yes, where can I pick it up?', 'بله، از کجا تحویلش بگیرم؟'],
+      ['Nee, ik houd hem liever bij me.', 'No, I’d rather keep it with me.', 'نه، ترجیح می‌دم همراهم باشه.'],
+      ['Kan ik mijn jas hier gratis ophangen?', 'Can I hang my coat here for free?', 'می‌تونم کتم رو اینجا رایگان آویزون کنم؟'],
+    ], { en: 'Laten means to leave something somewhere. Ophalen means to pick up.', fa: 'Laten یعنی چیزی را جایی گذاشتن و ophalen یعنی تحویل‌گرفتن.' }],
+  ], ['We wensen u een fijn bezoek!', 'We hope you enjoy your visit!', 'امیدواریم بازدید خوبی داشته باشید!'], 'museum-hours'),
+  scene('A1', 'station', 'Reserve a seat on the train', 'رزرو صندلی در قطار', [
+    [['Wilt u een zitplaats reserveren?', 'Would you like to reserve a seat?', 'می‌خواهید صندلی رزرو کنید؟'], [
+      ['Ja, liefst bij het raam.', 'Yes, preferably by the window.', 'بله، ترجیحاً کنار پنجره.'],
+      ['Nee, ik reis liever zonder reservering.', 'No, I’d rather travel without a reservation.', 'نه، ترجیح می‌دم بدون رزرو سفر کنم.'],
+      ['Kan ik naast mijn vriendin zitten?', 'Can I sit next to my friend?', 'می‌تونم کنار دوستم بشینم؟'],
+    ], { en: 'Zitplaats means seat. Reservering means reservation.', fa: 'Zitplaats یعنی صندلی و reservering یعنی رزرو.' }],
+    [['Er zijn nog plaatsen in de stiltecoupé.', 'There are still seats in the quiet carriage.', 'هنوز در واگن ساکت جا هست.'], [
+      ['Dan reserveer ik daar een stoel.', 'Then I’ll reserve a seat there.', 'پس یک صندلی اونجا رزرو می‌کنم.'],
+      ['Is eten daar ook toegestaan?', 'Is eating allowed there too?', 'خوردن غذا اونجا هم آزاده؟'],
+      ['Liever een plek in de buurt van de uitgang.', 'A seat near the exit would be better.', 'جایی نزدیک خروجی رو ترجیح می‌دم.'],
+    ], { en: 'Stiltecoupé is a quiet carriage. Toegestaan means allowed.', fa: 'Stiltecoupé یعنی واگن ساکت و toegestaan یعنی مجاز.' }],
+    [['Uw stoel staat op het kaartje.', 'Your seat is shown on the ticket.', 'شمارهٔ صندلی روی بلیتتونه.'], [
+      ['Welk rijtuig moet ik hebben?', 'Which carriage should I take?', 'باید سوار کدوم واگن بشم؟'],
+      ['Bedankt, ik zoek het nummer op.', 'Thanks, I’ll look up the number.', 'ممنون، شماره رو پیدا می‌کنم.'],
+      ['Kan ik de reservering nog wijzigen?', 'Can I still change the reservation?', 'هنوز می‌تونم رزرو رو عوض کنم؟'],
+    ], { en: 'Rijtuig means carriage. Wijzigen means to change or modify.', fa: 'Rijtuig یعنی واگن و wijzigen یعنی تغییر‌دادن.' }],
+  ], ['Ik wens u een comfortabele reis.', 'I wish you a comfortable journey.', 'سفر راحتی براتون آرزو می‌کنم.'], 'seat-reservation'),
+  scene('A1', 'canal', 'Ask for a quieter canal route', 'پرسیدن مسیر خلوت‌تر کنار کانال', [
+    [['Welke route langs de grachten is minder druk?', 'Which route along the canals is less busy?', 'کدوم مسیر کنار کانال‌ها خلوت‌تره؟'], [
+      ['De straat achter de kerk is meestal rustig.', 'The street behind the church is usually quiet.', 'خیابون پشت کلیسا معمولاً خلوت‌تره.'],
+      ['U kunt het beste vroeg in de ochtend gaan.', 'You’d best go early in the morning.', 'بهتره صبح زود برید.'],
+      ['Volg de straat aan de westkant.', 'Follow the street on the west side.', 'خیابون سمت غرب رو دنبال کنید.'],
+    ], { en: 'Minder druk means less busy. Meestal means usually.', fa: 'Minder druk یعنی خلوت‌تر و meestal یعنی معمولاً.' }],
+    [['Wilt u liever wandelen of fietsen?', 'Would you rather walk or cycle?', 'ترجیح می‌دید پیاده برید یا دوچرخه‌سواری؟'], [
+      ['Wandelen, dan kan ik rustig rondkijken.', 'Walk, so I can look around at my own pace.', 'پیاده، تا با آرامش اطراف رو ببینم.'],
+      ['Fietsen, als er een veilige route is.', 'Cycle, if there’s a safe route.', 'دوچرخه، اگر مسیر امنی باشه.'],
+      ['Ik ga liever met de boot.', 'I would rather go by boat.', 'ترجیح می‌دم با قایق برم.'],
+    ], { en: 'Rondkijken means to look around. Veilige means safe.', fa: 'Rondkijken یعنی اطراف را نگاه‌کردن و veilige یعنی امن.' }],
+    [['Ik kan een route op uw telefoon zetten.', 'I can put a route on your phone.', 'می‌تونم مسیر رو روی گوشیتون بفرستم.'], [
+      ['Dat zou handig zijn; dank u.', 'That would be handy; thank you.', 'خیلی خوب می‌شه، ممنون.'],
+      ['Kunt u ook een plek aanraden om te stoppen?', 'Could you also recommend a place to stop?', 'می‌شه جایی برای توقف هم پیشنهاد کنید؟'],
+      ['Nee, ik volg liever de borden.', 'No, I’d rather follow the signs.', 'نه، ترجیح می‌دم تابلوها رو دنبال کنم.'],
+    ], { en: 'Zetten means to put. Volgen means to follow.', fa: 'Zetten یعنی گذاشتن و volgen یعنی دنبال‌کردن.' }],
+  ], ['Veel plezier onderweg en neem de tijd.', 'Enjoy the way and take your time.', 'در مسیر خوش بگذره و عجله نکنید.'], 'quiet-canal-route'),
+  scene('A1', 'tram', 'Find the correct tram platform', 'پیداکردن سکوی درست تراموا', [
+    [['Waar vertrekt tram zeven?', 'Where does tram seven leave from?', 'تراموای هفت از کجا حرکت می‌کنه؟'], [
+      ['Van het perron aan de overkant.', 'From the platform across the street.', 'از سکوی آن طرف خیابون.'],
+      ['Vanaf halte Museumplein.', 'From the Museumplein stop.', 'از ایستگاه میدان موزه.'],
+      ['Hij vertrekt over een paar minuten.', 'It leaves in a few minutes.', 'چند دقیقهٔ دیگه حرکت می‌کنه.'],
+    ], { en: 'Perron means platform. Overkant means the other side.', fa: 'Perron یعنی سکو و overkant یعنی طرف دیگر.' }],
+    [['Kunt u zien of deze halte tijdelijk verplaatst is?', 'Can you see if this stop has been temporarily moved?', 'می‌تونید ببینید این ایستگاه موقتاً جابه‌جا شده؟'], [
+      ['Ja, vanwege werkzaamheden is de halte om de hoek.', 'Yes, because of construction the stop is around the corner.', 'بله، به‌خاطر تعمیرات ایستگاه دورِ نبشه.'],
+      ['Nee, u staat bij de juiste halte.', 'No, you’re at the right stop.', 'نه، ایستگاه درستی هستید.'],
+      ['De tijdelijke halte staat duidelijk aangegeven.', 'The temporary stop is clearly marked.', 'ایستگاه موقت واضح علامت‌گذاری شده.'],
+    ], { en: 'Verplaatst means moved. Vanwege means because of.', fa: 'Verplaatst یعنی جابه‌جا‌شده و vanwege یعنی به‌خاطر.' }],
+    [['U heeft nog twee minuten om over te steken.', 'You have two minutes to cross over.', 'دو دقیقه برای رفتن به آن طرف وقت دارید.'], [
+      ['Dan loop ik meteen naar het andere perron.', 'Then I’ll go straight to the other platform.', 'پس مستقیم می‌رم سکوی دیگه.'],
+      ['Is er een voetgangersbrug?', 'Is there a pedestrian bridge?', 'پل عابر پیاده هست؟'],
+      ['Bedankt dat u het even controleert.', 'Thanks for checking that.', 'ممنون که بررسی کردید.'],
+    ], { en: 'Oversteken means to cross. Meteen means straight away.', fa: 'Oversteken یعنی از عرض ردشدن و meteen یعنی فوراً.' }],
+  ], ['U bent op tijd. Fijne reis!', 'You’re on time. Have a nice trip!', 'به‌موقع رسیدید. سفر خوبی داشته باشید!'], 'tram-platform'),
+  scene('A2', 'bakery', 'Change a bread order', 'تغییر سفارش نان', [
+    [['Uw bestelling staat klaar, maar het volkorenbrood is op.', 'Your order is ready, but the wholemeal bread is sold out.', 'سفارشتون آماده است، اما نان سبوس‌دار تمام شده.'], [
+      ['Kunt u het vervangen door bruin brood?', 'Could you replace it with brown bread?', 'می‌شه با نان قهوه‌ای عوضش کنید؟'],
+      ['Dan haal ik de rest nu op en kom later terug.', 'Then I’ll take the rest now and come back later.', 'پس بقیه رو الان می‌برم و بعداً برمی‌گردم.'],
+      ['Wanneer verwacht u weer volkorenbrood?', 'When do you expect to have wholemeal bread again?', 'کی دوباره نان سبوس‌دار دارید؟'],
+    ], { en: 'Vervangen door means to replace with. Op means sold out in this context.', fa: 'Vervangen door یعنی «جایگزین‌کردن با» و op اینجا یعنی تمام‌شده.' }],
+    [{ after: [
+      ['Dat kan. Het bruine brood is iets kleiner.', 'That’s possible. The brown loaf is a little smaller.', 'می‌شه. نان قهوه‌ای کمی کوچک‌تره.'],
+      ['Natuurlijk. Ik geef u de rest alvast mee.', 'Of course. I’ll give you the rest now.', 'حتماً. بقیهٔ سفارش رو فعلاً بهتون می‌دم.'],
+      ['Morgenmiddag verwachten we een nieuwe levering.', 'We expect a new delivery tomorrow afternoon.', 'فردا بعدازظهر محمولهٔ جدید می‌رسه.'],
+    ] }, [
+      ['Dat is prima; kunt u het prijsverschil verrekenen?', 'That’s fine; could you adjust for the price difference?', 'خوبه؛ می‌شه اختلاف قیمت رو حساب کنید؟'],
+      ['Dank u. Kunt u me een bericht sturen als het klaar is?', 'Thanks. Could you message me when it’s ready?', 'ممنون. وقتی آماده شد بهم پیام می‌دید؟'],
+      ['Dan kom ik morgenmiddag langs.', 'Then I’ll come by tomorrow afternoon.', 'پس فردا بعدازظهر سر می‌زنم.'],
+    ], { en: 'Prijsverschil means price difference. Langskomen means to stop by.', fa: 'Prijsverschil یعنی اختلاف قیمت و langskomen یعنی سرزدن.' }],
+    [['Wilt u dat ik de bestelling aanpas?', 'Would you like me to change the order?', 'می‌خواهید سفارشتون رو تغییر بدم؟'], [
+      ['Ja. De rest blijft hetzelfde.', 'Yes. The rest stays the same.', 'بله. بقیه همون‌طور بمونه.'],
+      ['Nee, ik wacht liever op de nieuwe levering.', 'No, I’d rather wait for the new delivery.', 'نه، ترجیح می‌دم منتظر محمولهٔ جدید بمونم.'],
+      ['Kunt u de wijziging op de bon zetten?', 'Could you put the change on the receipt?', 'می‌شه تغییر رو روی رسید بنویسید؟'],
+    ], { en: 'Aanpassen means to change or adjust. Blijft hetzelfde means stays the same.', fa: 'Aanpassen یعنی تغییر‌دادن و blijft hetzelfde یعنی همان‌طور می‌ماند.' }],
+  ], ['Bedankt voor uw begrip. We lossen het graag met u op.', 'Thanks for understanding. We’re happy to sort it out with you.', 'ممنون از درکتون. با کمال میل مسئله رو حل می‌کنیم.'], 'change-order'),
+  scene('A2', 'museum', 'Ask about taking photographs', 'پرسیدن دربارهٔ عکاسی در موزه', [
+    [['Mag ik in deze zaal foto’s maken zonder flits?', 'May I take photos in this gallery without flash?', 'می‌تونم توی این سالن بدون فلاش عکس بگیرم؟'], [
+      ['Ja, maar stoor andere bezoekers niet.', 'Yes, but don’t disturb other visitors.', 'بله، اما مزاحم بازدیدکننده‌های دیگه نشید.'],
+      ['In deze zaal is fotograferen niet toegestaan.', 'Photography is not allowed in this gallery.', 'عکاسی در این سالن مجاز نیست.'],
+      ['Zonder flits mag het, maar gebruik geen statief.', 'Without flash is fine, but don’t use a tripod.', 'بدون فلاش می‌شه، اما سه‌پایه استفاده نکنید.'],
+    ], { en: 'Zolang means as long as. Toegestaan means allowed.', fa: 'Zolang یعنی «تا وقتی که» و toegestaan یعنی مجاز.' }],
+    [{ after: [
+      ['Dat begrijp ik. Ik houd voldoende afstand.', 'I understand. I’ll keep enough distance.', 'متوجه‌ام. فاصلهٔ کافی رو حفظ می‌کنم.'],
+      ['Dank u. Kunt u uitleggen waarom dat niet mag?', 'Thanks. Could you explain why that isn’t allowed?', 'ممنون. می‌شه بگید چرا مجاز نیست؟'],
+      ['Dat snap ik. Waar kan ik een kaart van dit werk kopen?', 'I understand. Where can I buy a postcard of this work?', 'متوجه‌ام. از کجا می‌تونم کارتِ این اثر رو بخرم؟'],
+    ] }, [
+      ['De werken zijn kwetsbaar voor licht.', 'The works are sensitive to light.', 'آثار به نور حساس‌اند.'],
+      ['Sommige kunstenaars hebben daar toestemming voor gegeven.', 'Some artists have given permission for that.', 'بعضی هنرمندها برای این کار اجازه داده‌اند.'],
+      ['De museumwinkel is bij de uitgang.', 'The museum shop is by the exit.', 'فروشگاه موزه کنار خروجیه.'],
+    ], { en: 'Kwetsbaar means vulnerable or sensitive. Toestemming means permission.', fa: 'Kwetsbaar یعنی آسیب‌پذیر و toestemming یعنی اجازه.' }],
+    [['Wilt u de regels ook in het Engels lezen?', 'Would you like to read the rules in English too?', 'می‌خواهید قوانین رو انگلیسی هم بخونید؟'], [
+      ['Ja, waar hangt de informatie?', 'Yes, where is the information displayed?', 'بله، اطلاعات کجا نصب شده؟'],
+      ['Nee, ik begrijp het zo. Bedankt.', 'No, I understand. Thank you.', 'نه، متوجه شدم. ممنون.'],
+      ['Kunt u me de folder meegeven?', 'Could you give me the leaflet?', 'می‌شه بروشور رو بهم بدید؟'],
+    ], { en: 'Hangen means to hang or be displayed. Meegeven means to give along.', fa: 'Hangen یعنی آویزان‌بودن و meegeven یعنی همراه‌دادن.' }],
+  ], ['Fijn dat u het even navraagt. Veel plezier verder!', 'Thanks for checking. Enjoy the rest of your visit!', 'ممنون که پرسیدید. از ادامهٔ بازدید لذت ببرید!'], 'museum-photos'),
+  scene('A2', 'tram', 'Dispute an incorrect tram charge', 'اعتراض به هزینهٔ اشتباه تراموا', [
+    [['Er is twee keer geld van mijn kaart afgeschreven.', 'Money was charged to my card twice.', 'دو بار از کارتم پول کم شده.'], [
+      ['Kunt u de twee ritten samen controleren?', 'Could you check the two journeys together?', 'می‌شه هر دو سفر رو با هم بررسی کنید؟'],
+      ['Ik heb op dat tijdstip maar één keer ingecheckt.', 'I only checked in once at that time.', 'اون ساعت فقط یک‌بار ورودم رو ثبت کردم.'],
+      ['Waar kan ik een terugbetaling aanvragen?', 'Where can I request a refund?', 'از کجا می‌تونم درخواست بازپرداخت بدم؟'],
+    ], { en: 'Afschrijven means to debit or charge. Terugbetaling means refund.', fa: 'Afschrijven یعنی از حساب کم‌کردن و terugbetaling یعنی بازپرداخت.' }],
+    [{ after: [
+      ['Ik zie inderdaad twee afschrijvingen op dezelfde dag.', 'I can indeed see two charges on the same day.', 'بله، دو برداشت در یک روز می‌بینم.'],
+      ['Ik zie maar één check-in; de andere registratie lijkt onvolledig.', 'I only see one check-in; the other record seems incomplete.', 'فقط یک ثبت ورود می‌بینم؛ ثبت دیگه ناقص به نظر می‌رسه.'],
+      ['U kunt het formulier online invullen.', 'You can fill in the form online.', 'می‌تونید فرم رو اینترنتی پر کنید.'],
+    ] }, [
+      ['Hoe lang duurt het voordat u het bedrag terugstort?', 'How long will it take you to refund the amount?', 'بازگرداندن مبلغ چقدر طول می‌کشه؟'],
+      ['Kan ik de gegevens van beide ritten ontvangen?', 'Can I receive the details of both journeys?', 'می‌تونم جزئیات هر دو سفر رو دریافت کنم؟'],
+      ['Kunt u me de juiste pagina sturen?', 'Could you send me the correct page?', 'می‌شه صفحهٔ درست رو برام بفرستید؟'],
+    ], { en: 'Terugstorten means to refund. Gegevens means details or data.', fa: 'Terugstorten یعنی بازپرداخت و gegevens یعنی اطلاعات.' }],
+    [['Heeft u het kaartnummer en de datum bij de hand?', 'Do you have the card number and date to hand?', 'شمارهٔ کارت و تاریخ رو دم دست دارید؟'], [
+      ['Ja, ik kan de afschrijving op mijn telefoon laten zien.', 'Yes, I can show the charge on my phone.', 'بله، می‌تونم برداشت رو روی گوشیم نشون بدم.'],
+      ['Ik zoek de datum even op in mijn bankapp.', 'I’ll look up the date in my banking app.', 'الان تاریخ رو در اپ بانکی‌ام پیدا می‌کنم.'],
+      ['Ik stuur de informatie veilig via het formulier.', 'I’ll send the information securely through the form.', 'اطلاعات رو امن از طریق فرم می‌فرستم.'],
+    ], { en: 'Bij de hand means to hand. Veilig means securely or safely.', fa: 'Bij de hand یعنی دم دست و veilig یعنی امن.' }],
+  ], ['We onderzoeken het en houden u op de hoogte.', 'We’ll investigate and keep you informed.', 'بررسی می‌کنیم و در جریان می‌گذاریمتون.'], 'tram-charge'),
 ]
 
 export type Scene = typeof scenes[number]
