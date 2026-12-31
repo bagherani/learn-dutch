@@ -35,23 +35,33 @@ test('each translated phrase has its own local audio file', () => {
   }
 })
 
-test('each level can visit every place, hear its objects and follow every reply branch', () => {
+test('each level has nine unique conversations across illustrated places', () => {
+  for (const { id } of levels) {
+    const levelScenes = scenes.filter(scene => scene.level === id)
+    assert.equal(levelScenes.length, 9, id)
+    assert.equal(new Set(levelScenes.map(scene => scene.id)).size, 9, id)
+  }
+})
+
+test('every conversation can visit its place, hear its objects and follow every reply branch', () => {
   const pictures = readdirSync(new URL('../public/utrecht/', import.meta.url))
   for (const place of places) {
     for (const suffix of ['', '-night']) assert.ok(pictures.includes(`${place.id}${suffix}.webp`))
     for (const [art] of place.pins) assert.ok(words.some(w => w.art === art), art)
     for (const { id } of levels) {
-      const scene = scenes.find(s => s.level === id && s.place === place.id)
-      assert.ok(scene, `${place.id} ${id}`)
-      for (const { replies } of scene.turns) {
-        for (const lang of ['nl', 'en', 'fa']) assert.equal(new Set(replies.map(p => p[lang])).size, replies.length)
-      }
-      for (let visit = 0; visit < 3; visit++) {
-        const { turns, closing } = planScene(scene, {}, 1, visit)
-        assert.ok(phrases.includes(closing))
-        for (const turn of turns) {
-          assert.ok(phrases.includes(turn.prompt))
-          assert.ok(turn.replies.includes(turn.target))
+      const placeScenes = scenes.filter(s => s.level === id && s.place === place.id)
+      assert.ok(placeScenes.length, `${place.id} ${id}`)
+      for (const scene of placeScenes) {
+        for (const { replies } of scene.turns) {
+          for (const lang of ['nl', 'en', 'fa']) assert.equal(new Set(replies.map(p => p[lang])).size, replies.length)
+        }
+        for (let visit = 0; visit < 3; visit++) {
+          const { turns, closing } = planScene(scene, {}, 1, visit)
+          assert.ok(phrases.includes(closing))
+          for (const turn of turns) {
+            assert.ok(phrases.includes(turn.prompt))
+            assert.ok(turn.replies.includes(turn.target))
+          }
         }
       }
     }

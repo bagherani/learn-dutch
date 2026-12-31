@@ -1,17 +1,20 @@
 <script setup lang="ts">
-import { ArrowRight, Check, ChevronDown, Coffee, Flower2, Plus, TrainFront, X } from '@lucide/vue'
+import { ArrowRight, BookOpen, Check, ChevronDown, Coffee, Flower2, Pill, Plus, Store, TrainFront, X } from '@lucide/vue'
 import { levels, places, words, type Place } from '~/course'
 
 const { t, label, stops, nextStop, visits, fa, progress } = useCourse()
 const { say } = usePlayback()
-const icons = { cafe: Coffee, market: Flower2, station: TrainFront }
+const icons = { cafe: Coffee, bakery: Store, market: Flower2, bookshop: BookOpen, pharmacy: Pill, station: TrainFront }
 const selected = ref<Place['id']>()
-const scene = computed(() => stops.value.find(s => s.place === selected.value) ?? nextStop())
+const selectedScene = ref<string>()
+const scene = computed(() => stops.value.find(s => s.id === selectedScene.value)
+  ?? stops.value.find(s => s.place === selected.value) ?? nextStop())
 const activeLevel = computed({
   get: () => scene.value.level,
   set: value => { progress.value.level = value },
 })
 const place = computed(() => places.find(p => p.id === scene.value.place)!)
+const sceneChoices = computed(() => stops.value.filter(s => s.place === place.value.id))
 const pins = computed(() => place.value.pins.map(([art, x, y]) => ({
   ...words.find(w => w.art === art)!, x, y,
 })))
@@ -53,12 +56,18 @@ function swipe(event: TouchEvent) {
     </div>
     <div class="guide">
       <div class="places" role="group" :aria-label="t('Choose a place in Utrecht', 'انتخاب مکان در اوترخت')">
-        <button v-for="s in stops" :key="s.id" :aria-pressed="s === scene" @click="selected = s.place">
-          <Check v-if="visits(s)" :size="18" class="visited" :aria-label="t('Visited', 'انجام‌شده')" />
-          <component :is="icons[s.place]" v-else :size="18" />
-          {{ label(places.find(p => p.id === s.place)!) }}
+      <button v-for="p in places" :key="p.id" :aria-pressed="p.id === place.id"
+        @click="selected = p.id; selectedScene = undefined">
+        <Check v-if="sceneChoices.some(s => visits(s))" :size="18" class="visited" :aria-label="t('Visited', 'انجام‌شده')" />
+        <component :is="icons[p.id]" v-else :size="18" />
+        {{ label(p) }}
         </button>
       </div>
+    <div v-if="sceneChoices.length > 1" class="scene-options" role="group" :aria-label="t('Choose a conversation', 'انتخاب مکالمه')">
+      <button v-for="s in sceneChoices" :key="s.id" :aria-pressed="s.id === scene.id" @click="selectedScene = s.id">
+        {{ label(s) }}
+      </button>
+    </div>
       <div class="location">
         <span class="flag" />{{ t('Utrecht', 'اوترخت') }} <i /> {{ t('1 min', '۱ دقیقه') }}
         <label class="pick">
@@ -112,16 +121,23 @@ function swipe(event: TouchEvent) {
 .caption div { padding-inline: 5px; font-size: 1.04rem }
 .caption small { display: block; color: var(--muted) }
 .guide { padding: 14px 18px 21px }
-.places { display: flex; padding: 4px; border-radius: 17px; gap: 2px; background: light-dark(#cedff46b,#0a1b3480) }
+.places { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); padding: 4px; border-radius: 17px; gap: 2px; background: light-dark(#cedff46b,#0a1b3480) }
 .places button {
   display: flex; align-items: center; justify-content: center; gap: 5px;
-  flex: 1; min-height: 44px; padding: 0 2px; border-radius: 13px;
+  min-width: 0; min-height: 44px; padding: 0 2px; border-radius: 13px;
   font-size: .91rem; font-weight: 800; color: light-dark(#3b5876,#c5d5ee);
 }
 .places [aria-pressed=true] {
   color: var(--blue); background: var(--surface); box-shadow: 0 2px 6px #09163216;
 }
 .visited { color: var(--green); stroke-width: 3 }
+.scene-options { display: flex; gap: 6px; margin-top: 7px; overflow-x: auto }
+.scene-options button {
+  min-height: 40px; flex: 1 0 auto; padding: 0 11px; border-radius: 12px;
+  background: light-dark(#cedff46b,#0a1b3480); color: light-dark(#3b5876,#c5d5ee);
+  font-size: .84rem; font-weight: 800;
+}
+.scene-options [aria-pressed=true] { color: var(--blue); background: var(--surface) }
 .location {
   display: flex; align-items: center; gap: 9px; margin: 5px 0 0;
   color: light-dark(#3c6084,#bed6f8); font-size: .82rem; font-weight: 850;

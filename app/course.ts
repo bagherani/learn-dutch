@@ -1052,7 +1052,10 @@ const coursePhrases = [
 
 export const places = [
   { id: 'cafe', en: 'Café', fa: 'کافه', pins: [['bike', 27, 76], ['window', 55, 32], ['coffee', 73, 57]] },
+  { id: 'bakery', en: 'Bakery', fa: 'نانوایی', pins: [['apple', 34, 64], ['bread', 51, 65], ['cake', 68, 64]] },
   { id: 'market', en: 'Market', fa: 'بازار', pins: [['bread', 28, 66], ['apple', 47, 68], ['flower', 74, 77]] },
+  { id: 'bookshop', en: 'Bookshop', fa: 'کتاب‌فروشی', pins: [['book', 38, 67], ['calendar', 52, 67], ['card', 67, 67]] },
+  { id: 'pharmacy', en: 'Pharmacy', fa: 'داروخانه', pins: [['glasses', 35, 66], ['water', 51, 66], ['tea', 67, 66]] },
   { id: 'station', en: 'Station', fa: 'ایستگاه', pins: [['train', 27, 80], ['clock', 53, 27], ['lamp', 79, 65]] },
 ] as const
 
@@ -1063,8 +1066,8 @@ type Cue = Speech | { after: Alternatives }
 type Turn = [cue: Cue, replies: Alternatives, tip: Text]
 
 function scene(level: typeof levels[number]['id'], place: Place['id'], en: string, fa: string,
-  script: [Turn, Turn, Turn], closing: Cue) {
-  const id = `${place}-${level.toLowerCase()}`
+  script: [Turn, Turn, Turn], closing: Cue, variation?: string) {
+  const id = `${place}${variation ? `-${variation}` : ''}-${level.toLowerCase()}`
   // A lesson ID reuses its recording and review history. Odd clip numbers are the local's voice.
   function line(input: Speech, step: number, voice: number) {
     if (typeof input !== 'string') return phrase(`scene-${id}-${step}-${voice}`, input)
@@ -1280,8 +1283,314 @@ export const scenes = [
   ], { after: [
     ['Ja, uw kaartje blijft geldig.', 'Yes, your ticket will still be valid.', 'بله، بلیتتون همچنان معتبره.'],
     ['Op het grote bord in de hal.', 'On the big board in the hall.', 'روی تابلوی بزرگ توی سالن.'],
-    ['Graag gedaan. Goede reis!', 'You’re welcome. Have a good trip!', 'خواهش می‌کنم. سفر خوبی داشته باشید!'],
+    ['Dank u. Goede reis!', 'Thank you. Have a good trip!', 'ممنون. سفر خوبی داشته باشید!'],
   ] }),
+  scene('A0', 'cafe', 'Take a drink to go', 'گرفتن نوشیدنی بیرون‌بر', [
+    [['Drinkt u het hier op of neemt u het mee?', 'Will you drink it here or take it away?', 'اینجا می‌نوشید یا بیرون‌بر می‌برید؟'], [
+      ['Ik neem het mee, graag.', 'I’ll take it away, please.', 'لطفاً بیرون‌بر می‌برم.'],
+      ['Ik drink het hier op.', 'I’ll drink it here.', 'اینجا می‌نوشمش.'],
+      ['Mag ik even buiten zitten?', 'May I sit outside for a moment?', 'می‌تونم کمی بیرون بشینم؟'],
+    ], { en: 'Meenemen means to take along. Het stands for the drink.', fa: 'Meenemen یعنی با خود بردن. Het اینجا به نوشیدنی اشاره می‌کند.' }],
+    [['Welke maat wilt u?', 'What size would you like?', 'چه اندازه‌ای می‌خواهید؟'], [
+      ['Een kleine koffie, graag.', 'A small coffee, please.', 'یک قهوهٔ کوچک، لطفاً.'],
+      ['Een grote thee, graag.', 'A large tea, please.', 'یک چای بزرگ، لطفاً.'],
+      ['De middelste maat, alstublieft.', 'The medium size, please.', 'اندازهٔ متوسط، لطفاً.'],
+    ], { en: 'Klein means small and groot means large. Put the size before the drink.', fa: 'Klein یعنی کوچک و groot یعنی بزرگ. اندازه را پیش از نوشیدنی بگو.' }],
+    [['Wilt u er iets lekkers bij?', 'Would you like something tasty with it?', 'چیز خوشمزه‌ای هم همراهش می‌خواهید؟'], [
+      ['Een koekje erbij, graag.', 'A cookie with it, please.', 'لطفاً یک کلوچه هم کنارش.'],
+      ['Nee, alleen de koffie.', 'No, just the coffee.', 'نه، فقط قهوه.'],
+      ['Ja, een stuk taart.', 'Yes, a slice of cake.', 'بله، یک تکه کیک.'],
+    ], { en: 'Erbij means “with it”. Alleen means “only”.', fa: 'Erbij یعنی «همراهش» و alleen یعنی «فقط».' }],
+  ], ['Dat is samen vijf euro.', 'That comes to five euros.', 'روی هم می‌شود پنج یورو.'], 'takeaway'),
+  scene('A0', 'market', 'Choose some apples', 'انتخاب چند سیب', [
+    [['Welke appels wilt u?', 'Which apples would you like?', 'کدام سیب‌ها را می‌خواهید؟'], [
+      ['De rode appels, graag.', 'The red apples, please.', 'لطفاً سیب‌های قرمز.'],
+      ['Die groene appels, alstublieft.', 'Those green apples, please.', 'لطفاً آن سیب‌های سبز.'],
+      ['Heeft u ook gele appels?', 'Do you also have yellow apples?', 'سیب زرد هم دارید؟'],
+    ], { en: 'Color words come before the noun: rode appels, groene appels.', fa: 'رنگ پیش از اسم می‌آید: rode appels و groene appels.' }],
+    [['Hoeveel wilt u er?', 'How many would you like?', 'چند تا می‌خواهید؟'], [
+      ['Ik wil er graag twee.', 'I’d like two, please.', 'لطفاً دو تا می‌خوام.'],
+      ['Doe er maar vier in een zak.', 'Put four in a bag, please.', 'چهار تا توی کیسه بذارید، لطفاً.'],
+      ['Een kilo is genoeg.', 'One kilo is enough.', 'یک کیلو کافیه.'],
+    ], { en: 'Er replaces the apples when you say how many: Ik wil er twee.', fa: 'برای شمارش، er جای سیب‌ها می‌آید: Ik wil er twee.' }],
+    [['Wilt u er een tasje bij?', 'Would you like a little bag with them?', 'کیسهٔ کوچکی هم می‌خواهید؟'], [
+      ['Ja, graag een tas.', 'Yes, a bag, please.', 'بله، لطفاً یک کیسه.'],
+      ['Nee, ik heb mijn eigen tas.', 'No, I have my own bag.', 'نه، کیف خودم رو دارم.'],
+      ['Mag ik twee tasjes?', 'May I have two little bags?', 'می‌شه دو کیسهٔ کوچک داشته باشم؟'],
+    ], { en: 'Mijn eigen tas means “my own bag”. The ending -je makes tas smaller.', fa: 'Mijn eigen tas یعنی «کیف خودم». پسوند je tas را کوچک می‌کند.' }],
+  ], ['Natuurlijk, dat is vier euro.', 'Of course, that’s four euros.', 'حتماً، می‌شود چهار یورو.'], 'apples'),
+  scene('A0', 'station', 'Ask about your train', 'پرسیدن دربارهٔ قطار', [
+    [['Waar gaat de trein naar Leiden?', 'Where does the train to Leiden leave from?', 'قطار لایدن از کجا حرکت می‌کند؟'], [
+      ['Van welk spoor vertrekt hij?', 'Which platform does it leave from?', 'از کدام خط حرکت می‌کند؟'],
+      ['Hoe laat vertrekt de trein?', 'What time does the train leave?', 'قطار چه ساعتی حرکت می‌کند؟'],
+      ['Waar kan ik een kaartje kopen?', 'Where can I buy a ticket?', 'از کجا می‌تونم بلیت بخرم؟'],
+    ], { en: 'Vertrekken means to depart. Spoor is the platform or track number.', fa: 'Vertrekken یعنی حرکت کردن. Spoor شمارهٔ خط قطار است.' }],
+    [['Hij vertrekt van spoor vier.', 'It leaves from platform four.', 'از خط چهار حرکت می‌کند.'], [
+      ['Dank u wel.', 'Thank you.', 'خیلی ممنون.'],
+      ['Is dat hier dichtbij?', 'Is that nearby?', 'همین نزدیکی است؟'],
+      ['Moet ik naar boven?', 'Do I need to go upstairs?', 'باید برم بالا؟'],
+    ], { en: 'Hij refers to de trein. Naar boven means upstairs.', fa: 'Hij به de trein اشاره می‌کند. Naar boven یعنی به طبقهٔ بالا.' }],
+    [['U kunt de borden volgen.', 'You can follow the signs.', 'می‌توانید تابلوها را دنبال کنید.'], [
+      ['Bedankt voor uw hulp.', 'Thanks for your help.', 'ممنون از کمکتون.'],
+      ['Kunt u het nog eens zeggen?', 'Could you say that again?', 'می‌شه دوباره بگید؟'],
+      ['Waar is de lift?', 'Where is the lift?', 'آسانسور کجاست؟'],
+    ], { en: 'Nog eens means “one more time”. Use it to ask someone to repeat.', fa: 'Nog eens یعنی «یک بار دیگر». برای درخواست تکرار از آن استفاده کن.' }],
+  ], ['Graag gedaan. Goede reis!', 'You’re welcome. Have a good trip!', 'خواهش می‌کنم. سفر خوبی داشته باشید!'], 'train-help'),
+  scene('A0', 'bakery', 'Order a pastry', 'سفارش شیرینی', [
+    [['Wat wilt u graag?', 'What would you like?', 'چی میل دارید؟'], [
+      ['Een koekje, graag.', 'A cookie, please.', 'یک کلوچه، لطفاً.'],
+      ['Twee broodjes, alstublieft.', 'Two bread rolls, please.', 'لطفاً دو نان کوچک.'],
+      ['Een appelflap, graag.', 'An apple turnover, please.', 'یک شیرینی سیبی، لطفاً.'],
+    ], { en: 'Use graag at the end of an order to sound polite.', fa: 'برای مؤدبانه سفارش دادن، در پایان جمله graag بگو.' }],
+    [['Wilt u het warm laten maken?', 'Would you like it warmed up?', 'می‌خواهید گرمش کنم؟'], [
+      ['Ja, doe maar.', 'Yes, go ahead.', 'بله، انجامش بدید.'],
+      ['Nee, dank u.', 'No, thank you.', 'نه، ممنون.'],
+      ['Alleen het broodje, graag.', 'Just the roll, please.', 'فقط نان کوچیکه رو، لطفاً.'],
+    ], { en: 'Het refers to the pastry. Warm maken means to warm something up.', fa: 'Het به شیرینی اشاره می‌کند. Warm maken یعنی چیزی را گرم کردن.' }],
+    [['Wilt u er nog iets bij?', 'Would you like anything else with it?', 'چیز دیگه‌ای هم می‌خواهید؟'], [
+      ['Nee, dat is alles.', 'No, that’s everything.', 'نه، همین‌هاست.'],
+      ['Ja, nog een broodje.', 'Yes, one more roll.', 'بله، یک نان کوچیک دیگه.'],
+      ['Heeft u ook koffie?', 'Do you also have coffee?', 'قهوه هم دارید؟'],
+    ], { en: 'Nog een means “one more”. Dat is alles is a handy way to finish an order.', fa: 'Nog een یعنی «یکی دیگه». برای تمام کردن سفارش بگو Dat is alles.' }],
+  ], ['Dat is drie euro, alstublieft.', 'That’s three euros, please.', 'لطفاً سه یورو می‌شود.']),
+  scene('A0', 'bookshop', 'Find a book', 'پیدا کردن کتاب', [
+    [['Kan ik u helpen?', 'Can I help you?', 'می‌تونم کمکتون کنم؟'], [
+      ['Ik zoek een boek over Utrecht.', 'I’m looking for a book about Utrecht.', 'دنبال کتابی دربارهٔ اوترخت می‌گردم.'],
+      ['Waar staan de kinderboeken?', 'Where are the children’s books?', 'کتاب‌های کودک کجا هستند؟'],
+      ['Ik kijk alleen even rond.', 'I’m just looking around.', 'فقط دارم نگاه می‌کنم.'],
+    ], { en: 'Zoeken means “to look for”. Even rondkijken means to browse for a little while.', fa: 'Zoeken یعنی «دنبال چیزی گشتن». Even rondkijken یعنی کمی نگاه کردن.' }],
+    [['Is het boek voor u?', 'Is the book for you?', 'کتاب برای خودتونه؟'], [
+      ['Ja, voor mezelf.', 'Yes, for myself.', 'بله، برای خودم.'],
+      ['Nee, voor mijn dochter.', 'No, for my daughter.', 'نه، برای دخترم.'],
+      ['Het is een cadeautje.', 'It’s a little present.', 'برای هدیه است.'],
+    ], { en: 'Mezelf means myself. Voor mijn dochter means for my daughter.', fa: 'Mezelf یعنی «خودم» و voor mijn dochter یعنی «برای دخترم».' }],
+    [['Deze boeken staan achterin.', 'These books are at the back.', 'این کتاب‌ها عقب هستند.'], [
+      ['Dank u wel, ik ga kijken.', 'Thank you, I’ll have a look.', 'ممنون، می‌رم نگاه کنم.'],
+      ['Kunt u er één aanwijzen?', 'Could you point one out?', 'می‌شه یکی رو نشون بدید؟'],
+      ['Is er ook een kaart van de stad?', 'Is there also a map of the city?', 'نقشهٔ شهر هم دارید؟'],
+    ], { en: 'Achterin means at the back. Eén has emphasis: one of them.', fa: 'Achterin یعنی «عقب». Eén با تکیه یعنی «یکی» از آن‌ها.' }],
+  ], ['Veel plezier met lezen!', 'Enjoy reading!', 'از کتاب‌خوانی لذت ببرید!']),
+  scene('A0', 'pharmacy', 'Buy some plasters', 'خرید چسب زخم', [
+    [['Kan ik u ergens mee helpen?', 'Can I help you with something?', 'می‌تونم کمکتون کنم؟'], [
+      ['Ik zoek pleisters.', 'I’m looking for plasters.', 'دنبال چسب زخم می‌گردم.'],
+      ['Heeft u iets tegen hoofdpijn?', 'Do you have something for a headache?', 'چیزی برای سردرد دارید؟'],
+      ['Waar is de zalf?', 'Where is the ointment?', 'پماد کجاست؟'],
+    ], { en: 'Tegen means “for” when talking about a symptom: iets tegen hoofdpijn.', fa: 'برای بیان چیزی که به رفع نشانه‌ای کمک می‌کند، از tegen استفاده کن.' }],
+    [['Welke maat zoekt u?', 'What size are you looking for?', 'چه اندازه‌ای می‌خواهید؟'], [
+      ['Een kleine verpakking.', 'A small pack.', 'یک بستهٔ کوچک.'],
+      ['De grote pleisters, graag.', 'The large plasters, please.', 'لطفاً چسب‌های زخم بزرگ.'],
+      ['Het maakt niet uit.', 'It doesn’t matter.', 'فرقی نمی‌کنه.'],
+    ], { en: 'Verpakking is a package. Het maakt niet uit means it makes no difference.', fa: 'Verpakking یعنی بسته‌بندی. Het maakt niet uit یعنی فرقی نمی‌کند.' }],
+    [['Wilt u er nog iets bij?', 'Would you like anything else with it?', 'چیز دیگه‌ای هم می‌خواهید؟'], [
+      ['Nee, dat is alles.', 'No, that’s everything.', 'نه، همین‌هاست.'],
+      ['Ja, een flesje water.', 'Yes, a small bottle of water.', 'بله، یک بطری کوچک آب.'],
+      ['Heeft u ook tissues?', 'Do you also have tissues?', 'دستمال کاغذی هم دارید؟'],
+    ], { en: 'Flesje is a small bottle. The ending -je often makes a word smaller.', fa: 'Flesje یعنی بطری کوچک. پسوند je اغلب اسم را کوچک می‌کند.' }],
+  ], ['Dat is vijf euro. Beterschap!', 'That’s five euros. Get well soon!', 'می‌شود پنج یورو. زود خوب بشید!']),
+  scene('A1', 'cafe', 'Reserve a table', 'رزرو میز', [
+    [['Heeft u vanavond nog een tafel vrij?', 'Do you still have a table available tonight?', 'امشب هنوز میز خالی دارید؟'], [
+      ['Voor twee personen, om zeven uur.', 'For two people, at seven o’clock.', 'برای دو نفر، ساعت هفت.'],
+      ['Liever iets later, rond half acht.', 'A little later, around half past seven.', 'کمی دیرتر، حدود هفت‌ونیم.'],
+      ['Is er ook plek buiten?', 'Is there also room outside?', 'بیرون هم جا دارید؟'],
+    ], { en: 'Rond means around. Dutch half acht is 7:30, halfway to eight.', fa: 'Rond یعنی «حدود». در هلندی half acht یعنی هفت‌ونیم.' }],
+    [['Wilt u bij het raam zitten?', 'Would you like to sit by the window?', 'می‌خواهید کنار پنجره بنشینید؟'], [
+      ['Ja, als dat mogelijk is.', 'Yes, if that’s possible.', 'بله، اگر ممکنه.'],
+      ['We zitten liever buiten.', 'We’d rather sit outside.', 'ترجیح می‌دیم بیرون بشینیم.'],
+      ['Een rustige tafel graag.', 'A quiet table, please.', 'لطفاً یک میز آرام.'],
+    ], { en: 'Liever means “rather”. Als dat mogelijk is makes a request softer.', fa: 'Liever یعنی «ترجیحاً». با als dat mogelijk is درخواستت ملایم‌تر می‌شود.' }],
+    [['Ik noteer de reservering.', 'I’ll write down the reservation.', 'رزرو رو یادداشت می‌کنم.'], [
+      ['Op naam van Rahimi.', 'Under the name Rahimi.', 'به نام رحیمی.'],
+      ['Dank u, tot vanavond.', 'Thank you, see you tonight.', 'ممنون، تا امشب.'],
+      ['Kunt u het bevestigen per mail?', 'Could you confirm it by email?', 'می‌شه با ایمیل تأییدش کنید؟'],
+    ], { en: 'Op naam van means under the name of. Tot vanavond means see you tonight.', fa: 'Op naam van یعنی «به نامِ». Tot vanavond یعنی «تا امشب».' }],
+  ], ['Prima, tot vanavond!', 'Great, see you tonight!', 'عالیه، تا امشب!'], 'reserve'),
+  scene('A1', 'market', 'Choose a cheese', 'انتخاب پنیر', [
+    [['Welke kaas is wat pittiger?', 'Which cheese is a little sharper?', 'کدام پنیر کمی تندتر است؟'], [
+      ['Deze geitenkaas, denk ik.', 'This goat cheese, I think.', 'فکر کنم این پنیر بز.'],
+      ['Ik houd meer van milde kaas.', 'I prefer mild cheese.', 'پنیر ملایم رو بیشتر دوست دارم.'],
+      ['Mag ik een stukje proeven?', 'May I taste a small piece?', 'می‌شه یک تکه کوچیک بچشم؟'],
+    ], { en: 'Wat pittiger means a little sharper. Een stukje is a small piece.', fa: 'Wat pittiger یعنی کمی تندتر. Een stukje یعنی یک تکهٔ کوچک.' }],
+    [['Wilt u de kaas gesneden hebben?', 'Would you like the cheese sliced?', 'می‌خواهید پنیر رو برش بزنم؟'], [
+      ['Ja, in dunne plakjes.', 'Yes, in thin slices.', 'بله، ورقه‌های نازک.'],
+      ['Nee, liever een heel stuk.', 'No, I’d rather have one whole piece.', 'نه، ترجیح می‌دم یک تکهٔ کامل باشه.'],
+      ['Een paar dikke plakken graag.', 'A few thick slices, please.', 'لطفاً چند برش ضخیم.'],
+    ], { en: 'Gesneden means sliced. Dunne and dikke describe thin and thick slices.', fa: 'Gesneden یعنی برش‌خورده. Dunne یعنی نازک و dikke یعنی ضخیم.' }],
+    [['Hoeveel zal ik afwegen?', 'How much shall I weigh out?', 'چقدر براتون وزن کنم؟'], [
+      ['Twee ons, alstublieft.', 'Two hundred grams, please.', 'لطفاً دویست گرم.'],
+      ['Een half pond is genoeg.', 'Half a pound is enough.', 'نیم پوند کافیه.'],
+      ['Doe maar een klein stukje.', 'Just a small piece, please.', 'لطفاً یک تکهٔ کوچک.'],
+    ], { en: 'Ongeveer means approximately. Doe maar is a relaxed way to say “that’ll do”.', fa: 'Ongeveer یعنی «تقریباً». Doe maar راهی خودمانی برای گفتن «همین خوبه» است.' }],
+  ], ['Alstublieft, vers van de markt.', 'Here you are, fresh from the market.', 'بفرمایید، تازه از بازار.'], 'cheese'),
+  scene('A1', 'station', 'Change your ticket', 'عوض کردن بلیت', [
+    [['Ik heb per ongeluk het verkeerde kaartje gekocht.', 'I accidentally bought the wrong ticket.', 'اشتباهی بلیت نادرست خریدم.'], [
+      ['Kan ik het nog omwisselen?', 'Can I still exchange it?', 'هنوز می‌تونم عوضش کنم؟'],
+      ['Ik wilde eigenlijk naar Delft.', 'I actually wanted to go to Delft.', 'در واقع می‌خواستم به دلفت برم.'],
+      ['Is het verschil terug te krijgen?', 'Can I get the difference refunded?', 'می‌شه مابه‌التفاوت رو پس بگیرم؟'],
+    ], { en: 'Per ongeluk means accidentally. Eigenlijk means actually or really.', fa: 'Per ongeluk یعنی «اشتباهی». Eigenlijk یعنی «در واقع».' }],
+    [['Waar wilt u precies naartoe?', 'Where exactly would you like to go?', 'دقیقاً کجا می‌خواهید بروید؟'], [
+      ['Ik wil naar Delft.', 'I want to go to Delft.', 'می‌خوام به دلفت برم.'],
+      ['Naar Leiden, niet naar Den Haag.', 'To Leiden, not The Hague.', 'به لایدن، نه لاهه.'],
+      ['Ik moet naar het centrum.', 'I need to go to the city centre.', 'باید به مرکز شهر برم.'],
+    ], { en: 'Precies means exactly. Via names a stop along the way.', fa: 'Precies یعنی «دقیقاً». Via ایستگاه میانی مسیر را معرفی می‌کند.' }],
+    [['Ik kijk even wat mogelijk is.', 'I’ll check what’s possible.', 'بررسی می‌کنم چه کاری می‌شه کرد.'], [
+      ['Bedankt, ik wacht hier.', 'Thanks, I’ll wait here.', 'ممنون، همین‌جا منتظر می‌مونم.'],
+      ['Kan ik het verschil bijbetalen?', 'Can I pay the difference?', 'می‌تونم مابه‌التفاوت رو پرداخت کنم؟'],
+      ['Moet ik een nieuw kaartje kopen?', 'Do I need to buy a new ticket?', 'باید بلیت تازه بخرم؟'],
+    ], { en: 'Bijbetalen means to pay an additional amount. Nieuw means new.', fa: 'Bijbetalen یعنی مبلغ اضافه پرداخت کردن. Nieuw یعنی جدید.' }],
+  ], ['Ja, ik help u meteen verder.', 'Yes, I’ll help you right away.', 'بله، همین الان کمکتون می‌کنم.'], 'ticket'),
+  scene('A1', 'bakery', 'Order a birthday cake', 'سفارش کیک تولد', [
+    [['Kan ik bij u een verjaardagstaart bestellen?', 'Can I order a birthday cake from you?', 'می‌تونم از شما کیک تولد سفارش بدم؟'], [
+      ['Voor zaterdagmiddag, alstublieft.', 'For Saturday afternoon, please.', 'لطفاً برای بعدازظهر شنبه.'],
+      ['Voor ongeveer tien personen.', 'For about ten people.', 'برای حدود ده نفر.'],
+      ['Ik wil graag iets met chocolade.', 'I’d like something with chocolate.', 'یک چیزی با شکلات می‌خوام.'],
+    ], { en: 'Bestellen means to order. Voor introduces the date, time or number of people.', fa: 'Bestellen یعنی سفارش دادن. Voor زمان یا تعداد نفرات را معرفی می‌کند.' }],
+    [['Welke smaak heeft u in gedachten?', 'Which flavour do you have in mind?', 'چه طعمی مدنظرتونه؟'], [
+      ['Chocolade met aardbeien.', 'Chocolate with strawberries.', 'شکلات با توت‌فرنگی.'],
+      ['Vanille met vers fruit, graag.', 'Vanilla with fresh fruit, please.', 'لطفاً وانیل با میوهٔ تازه.'],
+      ['Wat raadt u aan?', 'What do you recommend?', 'چی پیشنهاد می‌کنید؟'],
+    ], { en: 'In gedachten means “in mind”. Wat raadt u aan? asks for a recommendation.', fa: 'In gedachten یعنی «در ذهن». با Wat raadt u aan? پیشنهاد بخواه.' }],
+    [['Wilt u er een naam op laten zetten?', 'Would you like to have a name written on it?', 'می‌خواهید اسمی روش بنویسیم؟'], [
+      ['Ja, zet er Sam op.', 'Yes, put Sam on it.', 'بله، اسم سام رو روش بنویسید.'],
+      ['Nee, alleen kaarsjes erop.', 'No, just candles on it.', 'نه، فقط شمع روش باشه.'],
+      ['Kunt u er “Gefeliciteerd” op schrijven?', 'Could you write “Congratulations” on it?', 'می‌شه روش «تبریک» بنویسید؟'],
+    ], { en: 'Erop means on it. Laten zetten means to have something put or written on it.', fa: 'Erop یعنی «روی آن». Laten zetten یعنی چیزی را روی آن قرار دادن یا نوشتن.' }],
+  ], ['Dan staat hij zaterdag voor u klaar.', 'Then it’ll be ready for you on Saturday.', 'پس شنبه براتون آماده است.'], 'birthday-cake'),
+  scene('A1', 'bookshop', 'Find a travel guide', 'پیدا کردن راهنمای سفر', [
+    [['Ik zoek een reisgids over Friesland.', 'I’m looking for a travel guide about Friesland.', 'دنبال راهنمای سفری دربارهٔ فریسلاند می‌گردم.'], [
+      ['Heeft u ook wandelkaarten?', 'Do you also have walking maps?', 'نقشهٔ پیاده‌روی هم دارید؟'],
+      ['Ik wil graag iets over de eilanden.', 'I’d like something about the islands.', 'دربارهٔ جزیره‌ها چیزی می‌خوام.'],
+      ['Welke gids is het meest actueel?', 'Which guide is the most up to date?', 'کدام راهنما از همه به‌روزتره؟'],
+    ], { en: 'Reisgids means travel guide. Actueel means current or up to date.', fa: 'Reisgids یعنی راهنمای سفر. Actueel یعنی به‌روز.' }],
+    [['Gaat u met de auto of met de fiets?', 'Are you going by car or by bicycle?', 'با ماشین می‌رید یا دوچرخه؟'], [
+      ['We gaan met de auto.', 'We’re going by car.', 'با ماشین می‌ریم.'],
+      ['Ik neem mijn fiets mee.', 'I’m taking my bicycle with me.', 'دوچرخه‌ام رو با خودم می‌برم.'],
+      ['We reizen met het openbaar vervoer.', 'We’re travelling by public transport.', 'با وسایل حمل‌ونقل عمومی سفر می‌کنیم.'],
+    ], { en: 'Met de auto and met de fiets both use met for “by”.', fa: 'در met de auto و met de fiets، واژهٔ met برای «با» به‌کار می‌رود.' }],
+    [['Deze gids heeft ook een handige routekaart.', 'This guide also has a useful route map.', 'این راهنما نقشهٔ مسیر کاربردی‌ای هم داره.'], [
+      ['Dat is precies wat ik zoek.', 'That’s exactly what I’m looking for.', 'دقیقاً دنبال همین می‌گردم.'],
+      ['Is de kaart ook los verkrijgbaar?', 'Can I also buy the map separately?', 'نقشه را جداگانه هم می‌فروشید؟'],
+      ['Ik neem hem mee, bedankt.', 'I’ll take it, thanks.', 'همین رو می‌برم، ممنون.'],
+    ], { en: 'Los verkrijgbaar means available separately. Hem refers to the guide.', fa: 'Los verkrijgbaar یعنی «جداگانه قابل خرید». Hem به راهنما اشاره می‌کند.' }],
+  ], ['Veel plezier met uw reis!', 'Enjoy your trip!', 'از سفرتون لذت ببرید!']),
+  scene('A1', 'pharmacy', 'Ask about a cold', 'پرسیدن دربارهٔ سرماخوردگی', [
+    [['Wat zijn uw klachten?', 'What symptoms do you have?', 'چه علائمی دارید؟'], [
+      ['Ik ben verkouden en moet hoesten.', 'I have a cold and need to cough.', 'سرما خوردم و سرفه می‌کنم.'],
+      ['Ik heb keelpijn sinds gisteren.', 'I’ve had a sore throat since yesterday.', 'از دیروز گلودرد دارم.'],
+      ['Ik voel me niet lekker.', 'I don’t feel well.', 'حالم خوب نیست.'],
+    ], { en: 'Verkouden means having a cold. Sinds gisteren means since yesterday.', fa: 'Verkouden یعنی سرماخورده. Sinds gisteren یعنی از دیروز.' }],
+    [['Gebruikt u al medicijnen?', 'Are you already taking any medicine?', 'الان دارویی مصرف می‌کنید؟'], [
+      ['Nee, nog niet.', 'No, not yet.', 'نه، هنوز نه.'],
+      ['Alleen iets tegen de pijn.', 'Only something for the pain.', 'فقط چیزی برای درد.'],
+      ['Ja, maar het helpt niet genoeg.', 'Yes, but it doesn’t help enough.', 'بله، اما به اندازهٔ کافی کمک نمی‌کنه.'],
+    ], { en: 'Nog niet means not yet. Genoeg means enough.', fa: 'Nog niet یعنی «هنوز نه». Genoeg یعنی «به‌اندازهٔ کافی».' }],
+    [['Ik raad u aan om goed uit te rusten.', 'I recommend that you get plenty of rest.', 'پیشنهاد می‌کنم خوب استراحت کنید.'], [
+      ['Hoe vaak moet ik dit innemen?', 'How often should I take this?', 'هر چند وقت یک‌بار باید این رو مصرف کنم؟'],
+      ['Kan ik het combineren met thee?', 'Can I combine it with tea?', 'می‌تونم این رو با چای مصرف کنم؟'],
+      ['Dank u, ik zal dat doen.', 'Thanks, I’ll do that.', 'ممنون، همین کار رو می‌کنم.'],
+    ], { en: 'Ik raad u aan means I recommend. Zal expresses what you will do.', fa: 'Ik raad u aan یعنی «پیشنهاد می‌کنم». Zal بیانگر کاری است که انجام خواهی داد.' }],
+  ], ['Beterschap, en neem rustig de tijd.', 'Get well soon, and take it easy.', 'زود خوب بشید و به خودتون استراحت بدید.']),
+  scene('A2', 'cafe', 'Choose a vegetarian meal', 'انتخاب غذای گیاهی', [
+    [['Welke gerechten zijn vegetarisch?', 'Which dishes are vegetarian?', 'کدام غذاها گیاهی هستند؟'], [
+      ['Zit er vleesbouillon in de soep?', 'Does the soup contain meat stock?', 'توی سوپ عصارهٔ گوشت هست؟'],
+      ['Heeft u iets zonder vlees?', 'Do you have something without meat?', 'چیزی بدون گوشت دارید؟'],
+      ['Heeft u ook een plantaardige optie?', 'Do you also have a plant-based option?', 'گزینهٔ گیاهی هم دارید؟'],
+    ], { en: 'Plantaardig means plant-based. Zonder vlees means without meat.', fa: 'Plantaardig یعنی گیاهی. Zonder vlees یعنی بدون گوشت.' }],
+    [['De soep is vegetarisch, maar bevat room.', 'The soup is vegetarian, but contains cream.', 'سوپ گیاهیه، اما خامه داره.'], [
+      ['Kunt u de room apart serveren?', 'Could you serve the cream separately?', 'می‌شه خامه رو جدا سرو کنید؟'],
+      ['Dan kies ik een andere maaltijd.', 'Then I’ll choose another meal.', 'پس یک غذای دیگه انتخاب می‌کنم.'],
+      ['Is er een alternatief zonder zuivel?', 'Is there an alternative without dairy?', 'جایگزینی بدون لبنیات دارید؟'],
+    ], { en: 'Bevat means contains. Zuivel is dairy; apart means separately.', fa: 'Bevat یعنی «شامل است». Zuivel یعنی لبنیات و apart یعنی جداگانه.' }],
+    [['Ik vraag het even na in de keuken.', 'I’ll quickly check with the kitchen.', 'از آشپزخونه می‌پرسم.'], [
+      ['Dank u, ik wacht wel even.', 'Thanks, I don’t mind waiting a little.', 'ممنون، کمی صبر می‌کنم.'],
+      ['Kunt u ook vragen naar noten?', 'Could you also ask about nuts?', 'می‌شه دربارهٔ آجیل هم بپرسید؟'],
+      ['Anders kies ik de salade.', 'Otherwise, I’ll choose the salad.', 'وگرنه سالاد انتخاب می‌کنم.'],
+    ], { en: 'Even na vragen means to check briefly. Anders means otherwise.', fa: 'Even navragen یعنی کوتاه بررسی کردن. Anders یعنی «در غیر این صورت».' }],
+  ], ['Ik kom zo bij u terug met het antwoord.', 'I’ll be right back with the answer.', 'الان با جواب برمی‌گردم.'], 'vegetarian'),
+  scene('A2', 'market', 'Ask about local cheese', 'پرسیدن دربارهٔ پنیر محلی', [
+    [['Komt deze kaas uit de buurt?', 'Does this cheese come from nearby?', 'این پنیر محلیه؟'], [
+      ['Van welke boerderij komt hij?', 'Which farm does it come from?', 'از کدوم مزرعه میاد؟'],
+      ['Is deze kaas lang gerijpt?', 'Has this cheese been aged for a long time?', 'این پنیر مدت زیادی رسیده شده؟'],
+      ['Is hij gemaakt van geitenmelk?', 'Is it made from goat’s milk?', 'از شیر بز درست شده؟'],
+    ], { en: 'Gerijpt means aged. Gemaakt van means made from.', fa: 'Gerijpt یعنی رسیده‌شده. Gemaakt van یعنی «ساخته‌شده از».' }],
+    [['Hij komt van een boerderij net buiten de stad.', 'It comes from a farm just outside the city.', 'از مزرعه‌ای درست بیرون شهر میاد.'], [
+      ['Wordt de melk daar ook verwerkt?', 'Is the milk also processed there?', 'شیر همون‌جا فرآوری می‌شه؟'],
+      ['Is de kaas rauwmelks?', 'Is the cheese made with raw milk?', 'پنیر با شیر خام درست شده؟'],
+      ['Dat klinkt interessant.', 'That sounds interesting.', 'جالب به نظر میاد.'],
+    ], { en: 'Verwerken means to process. Klinkt means sounds.', fa: 'Verwerken یعنی فرآوری کردن. Klinkt یعنی «به نظر می‌رسد».' }],
+    [['De kaas rijpt hier ongeveer zes maanden.', 'The cheese ages here for about six months.', 'پنیر اینجا حدود شش ماه می‌رسه.'], [
+      ['Mag ik een klein stukje proberen?', 'May I try a small piece?', 'می‌شه یک تکهٔ کوچیک امتحان کنم؟'],
+      ['Dan neem ik een stuk kaas.', 'Then I’ll take a piece of cheese.', 'پس یک تکه پنیر برمی‌دارم.'],
+      ['Heeft u er ook een mildere variant van?', 'Do you also have a milder version?', 'نوع ملایم‌تری ازش دارید؟'],
+    ], { en: 'Ongeveer means about. Variant means version or variety.', fa: 'Ongeveer یعنی حدوداً. Variant یعنی نوع یا گونه.' }],
+  ], ['Natuurlijk, ik snijd graag een stukje voor u af.', 'Of course, I’ll gladly cut a piece for you.', 'حتماً، با کمال میل تکه‌ای براتون می‌برم.'], 'local-cheese'),
+  scene('A2', 'station', 'Handle a cancelled train', 'رسیدگی به لغو قطار', [
+    [['De trein naar Amersfoort is uitgevallen.', 'The train to Amersfoort has been cancelled.', 'قطار آمرفورت لغو شده.'], [
+      ['Welke alternatieve route raadt u aan?', 'Which alternative route do you recommend?', 'چه مسیر جایگزینی پیشنهاد می‌کنید؟'],
+      ['Kan ik via Utrecht Centraal reizen?', 'Can I travel via Utrecht Central?', 'می‌تونم از مسیر ایستگاه مرکزی اوترخت برم؟'],
+      ['Waar kan ik de actuele reisinformatie vinden?', 'Where can I find the current travel information?', 'اطلاعات به‌روز سفر رو از کجا پیدا کنم؟'],
+    ], { en: 'Uitvallen means to be cancelled. Actueel means current.', fa: 'Uitvallen یعنی لغو شدن. Actueel یعنی به‌روز.' }],
+    [['U kunt met de stoptrein naar Zwolle en daar overstappen.', 'You can take the local train to Zwolle and change there.', 'با قطار محلی به زووله برید و اونجا عوض کنید.'], [
+      ['Hoeveel tijd heb ik voor de overstap?', 'How much time do I have to change trains?', 'برای عوض کردن قطار چقدر وقت دارم؟'],
+      ['Is mijn huidige kaartje daar geldig?', 'Is my current ticket valid for that?', 'بلیت فعلیم برای اون مسیر معتبره؟'],
+      ['Vertrekt die trein vanaf hetzelfde perron?', 'Does that train leave from the same platform?', 'اون قطار از همون سکو حرکت می‌کنه؟'],
+    ], { en: 'Overstappen means to change trains. Huidig means current.', fa: 'Overstappen یعنی قطار عوض کردن. Huidig یعنی فعلی.' }],
+    [['U heeft ongeveer acht minuten om over te stappen.', 'You have about eight minutes to change trains.', 'حدود هشت دقیقه برای تعویض قطار وقت دارید.'], [
+      ['Dan red ik de aansluiting waarschijnlijk wel.', 'Then I’ll probably make the connection.', 'پس احتمالاً به قطار بعدی می‌رسم.'],
+      ['Kunt u de route op een kaart aanwijzen?', 'Could you point out the route on a map?', 'می‌شه مسیر رو روی نقشه نشون بدید؟'],
+      ['Bedankt voor het meedenken.', 'Thanks for thinking it through with me.', 'ممنون که برای پیدا کردن راه کمک کردید.'],
+    ], { en: 'Een aansluiting halen means to make a connection. Waarschijnlijk means probably.', fa: 'Een aansluiting halen یعنی به قطار بعدی رسیدن. Waarschijnlijk یعنی احتمالاً.' }],
+  ], ['Ik hoop dat u ondanks de vertraging goed aankomt.', 'I hope you arrive safely despite the delay.', 'امیدوارم با وجود تأخیر به‌سلامت برسید.'], 'cancelled'),
+  scene('A2', 'bakery', 'Order a custom cake', 'سفارش کیک سفارشی', [
+    [['Ik zou graag een taart op maat laten maken.', 'I’d like to have a custom cake made.', 'می‌خوام یک کیک سفارشی درست کنید.'], [
+      ['Het is voor een verjaardag met twaalf gasten.', 'It’s for a birthday with twelve guests.', 'برای تولدی با دوازده مهمانه.'],
+      ['Kunt u rekening houden met een notenallergie?', 'Could you take a nut allergy into account?', 'می‌شه حساسیت به آجیل رو در نظر بگیرید؟'],
+      ['Ik heb een voorbeeld van het ontwerp.', 'I have an example of the design.', 'یک نمونه از طرح دارم.'],
+    ], { en: 'Op maat means custom-made. Rekening houden met means to take into account.', fa: 'Op maat یعنی سفارشی. Rekening houden met یعنی در نظر گرفتن.' }],
+    [['Wanneer moet de taart klaarstaan?', 'When does the cake need to be ready?', 'کیک چه زمانی باید آماده باشه؟'], [
+      ['Zaterdagochtend, het liefst voor elf uur.', 'Saturday morning, preferably before eleven.', 'ترجیحاً صبح شنبه پیش از ساعت یازده.'],
+      ['De avond ervoor is ook goed.', 'The evening before is fine too.', 'شب قبلش هم خوبه.'],
+      ['Ik haal de taart zaterdag op.', 'I’ll pick up the cake on Saturday.', 'کیک رو شنبه تحویل می‌گیرم.'],
+    ], { en: 'Het liefst means preferably. Ophalen means to pick something up.', fa: 'Het liefst یعنی «ترجیحاً». Ophalen یعنی چیزی را تحویل گرفتن.' }],
+    [['We kunnen de vulling en decoratie aanpassen.', 'We can customize the filling and decoration.', 'می‌تونیم داخل و تزیینش رو تغییر بدیم.'], [
+      ['Dan wil ik citroen en fruit.', 'Then I’d like lemon and fruit.', 'پس لیمو و میوه می‌خوام.'],
+      ['Kunt u eerst een prijsopgave sturen?', 'Could you send a quote first?', 'می‌شه اول یک برآورد قیمت بفرستید؟'],
+      ['Dat klinkt goed; ik bevestig het morgen.', 'That sounds good; I’ll confirm tomorrow.', 'خوبه؛ فردا تأیید می‌کنم.'],
+    ], { en: 'Aanpassen means to customize. Bevestigen means to confirm.', fa: 'Aanpassen یعنی تغییر دادن. Bevestigen یعنی تأیید کردن.' }],
+  ], ['Ik stuur u vandaag nog de details per e-mail.', 'I’ll send you the details by email later today.', 'امروز جزئیات رو با ایمیل می‌فرستم.'], 'custom-cake'),
+  scene('A2', 'bookshop', 'Return a damaged book', 'پس دادن کتاب آسیب‌دیده', [
+    [['Ik heb dit boek gisteren gekocht, maar er ontbreken pagina’s.', 'I bought this book yesterday, but some pages are missing.', 'این کتاب رو دیروز خریدم، اما چند صفحه‌اش نیست.'], [
+      ['Kan ik het omruilen voor een nieuw exemplaar?', 'Can I exchange it for a new copy?', 'می‌تونم با یک نسخهٔ سالم عوضش کنم؟'],
+      ['Ik zou liever mijn geld terugkrijgen.', 'I’d rather get my money back.', 'ترجیح می‌دم پولم رو پس بگیرم.'],
+      ['Heeft u hetzelfde boek nog op voorraad?', 'Do you still have the same book in stock?', 'همین کتاب رو موجود دارید؟'],
+    ], { en: 'Omruilen means to exchange. Op voorraad means in stock.', fa: 'Omruilen یعنی تعویض کردن. Op voorraad یعنی موجود در انبار.' }],
+    [['Heeft u de bon nog?', 'Do you still have the receipt?', 'رسید رو هنوز دارید؟'], [
+      ['Ja, hier is de digitale bon.', 'Yes, here is the digital receipt.', 'بله، این هم رسید دیجیتالی.'],
+      ['Ik heb met mijn bankpas betaald.', 'I paid with my bank card.', 'با کارت بانکی پرداخت کردم.'],
+      ['Nee, maar u kunt de aankoop misschien terugvinden.', 'No, but perhaps you can look up the purchase.', 'نه، اما شاید بتونید خرید رو پیدا کنید.'],
+    ], { en: 'Kassabon means receipt. Terugvinden means to find back or look up.', fa: 'Kassabon یعنی رسید خرید. Terugvinden یعنی دوباره پیدا کردن یا بررسی کردن.' }],
+    [['We hebben nog een onbeschadigd exemplaar.', 'We still have an undamaged copy.', 'یک نسخهٔ سالم دیگه داریم.'], [
+      ['Dan ruil ik het graag om.', 'Then I’d be happy to exchange it.', 'پس با کمال میل عوضش می‌کنم.'],
+      ['Kunt u het bedrag terugstorten?', 'Could you refund the amount?', 'می‌شه مبلغ رو برگردونید؟'],
+      ['Krijg ik de bon?', 'Will I get the receipt?', 'رسید هم می‌گیرم؟'],
+    ], { en: 'Onbeschadigd means undamaged. Terugstorten means to refund money.', fa: 'Onbeschadigd یعنی آسیب‌ندیده. Terugstorten یعنی پول را بازگرداندن.' }],
+  ], ['Natuurlijk, ik maak het meteen voor u in orde.', 'Of course, I’ll sort that out for you right away.', 'حتماً، همین الان براتون انجامش می‌دم.'], 'return-book'),
+  scene('A2', 'pharmacy', 'Collect a prescription', 'گرفتن داروی نسخه‌ای', [
+    [['Ik kom mijn herhaalrecept ophalen.', 'I’ve come to collect my repeat prescription.', 'برای گرفتن نسخهٔ تکراری اومدم.'], [
+      ['Het staat op naam van De Vries.', 'It’s under the name De Vries.', 'به نام دِ فریس ثبت شده.'],
+      ['Mijn huisarts heeft het gisteren doorgestuurd.', 'My GP sent it through yesterday.', 'پزشک خانواده‌ام دیروز فرستادش.'],
+      ['Kunt u controleren of het al klaarstaat?', 'Could you check whether it’s ready yet?', 'می‌شه بررسی کنید آماده شده یا نه؟'],
+    ], { en: 'Herhaalrecept is a repeat prescription. Doorgestuurd means forwarded.', fa: 'Herhaalrecept یعنی نسخهٔ تکراری. Doorgestuurd یعنی ارسال‌شده.' }],
+    [['Ik zie het recept, maar de verzekering moet het nog goedkeuren.', 'I can see the prescription, but the insurer still has to approve it.', 'نسخه رو می‌بینم، اما بیمه هنوز باید تأییدش کنه.'], [
+      ['Hoe lang duurt dat meestal?', 'How long does that usually take?', 'معمولاً چقدر طول می‌کشه؟'],
+      ['Kan ik de kosten eerst zelf betalen?', 'Can I pay the cost myself for now?', 'فعلاً می‌تونم خودم هزینه رو پرداخت کنم؟'],
+      ['Kunt u de verzekeraar hierover bellen?', 'Could you call the insurer about this?', 'می‌شه درباره‌اش به بیمه زنگ بزنید؟'],
+    ], { en: 'Goedkeuren means to approve. Meestal means usually.', fa: 'Goedkeuren یعنی تأیید کردن. Meestal یعنی معمولاً.' }],
+    [['Ik kan het voor u navragen en u daarna bellen.', 'I can check for you and call you afterwards.', 'می‌تونم براتون پیگیری کنم و بعد تماس بگیرم.'], [
+      ['Dat zou fijn zijn; ik ben vanmiddag bereikbaar.', 'That would be great; I’m reachable this afternoon.', 'عالی می‌شه؛ بعدازظهر در دسترسم.'],
+      ['Ik kom morgen zelf even terug.', 'I’ll come back myself tomorrow.', 'فردا خودم دوباره میام.'],
+      ['Kunt u ook een bericht achterlaten?', 'Could you also leave a message?', 'می‌شه پیام هم بذارید؟'],
+    ], { en: 'Navragen means to check or inquire. Bereikbaar means reachable.', fa: 'Navragen یعنی پیگیری یا پرس‌وجو کردن. Bereikbaar یعنی در دسترس.' }],
+  ], ['Dat doen we. Fijne dag verder.', 'We’ll do that. Have a nice rest of your day.', 'حتماً. روز خوبی داشته باشید.'], 'prescription'),
 ]
 
 export type Scene = typeof scenes[number]
