@@ -32,6 +32,8 @@ With the model available locally and Ollama running, `node scripts/audio.mjs` re
 
 The app is static-only and hosted at <https://learn-dutch-518ef.web.app/>. It uses Firebase Authentication (Google sign-in) and the existing Europe-west4 Firestore database on the Spark plan; it does not use Cloud Functions. Firebase Hosting serves its public client configuration from `/__/firebase/init.json`, so no Firebase config or service-account key is stored in this repository.
 
+For redirect sign-in to work in mobile browsers that block third-party storage, the app sets Firebase's `authDomain` to the host serving the app. Add `https://learn-dutch-518ef.web.app/__/auth/handler` to the Google OAuth client's authorized redirect URIs, and ensure `learn-dutch-518ef.web.app` is an authorized domain in Firebase Authentication.
+
 Every push to `main` runs tests, generates the static app and deploys Hosting plus Firestore rules. GitHub Actions authenticates with workload identity federation; configure the project and repository identity binding once, without a long-lived key. `npm run deploy` is the equivalent local deploy command.
 
 The `unstorage` override avoids a prerendering incompatibility in Nuxt 4.4.5;

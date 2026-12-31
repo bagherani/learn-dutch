@@ -217,6 +217,7 @@ export function useCourse() {
       const response = await fetch('/__/firebase/init.json')
       if (!response.ok) throw new Error(`Firebase configuration unavailable (${response.status}).`)
       const config = await response.json()
+      config.authDomain = window.location.hostname
       const [appApi, loadedAuthApi, loadedFirestoreApi] = await Promise.all([
         import('firebase/app'),
         import('firebase/auth'),
