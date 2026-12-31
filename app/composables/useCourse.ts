@@ -1,9 +1,10 @@
-import { lessons, phrases, type Text } from '~/course'
+import { lessons, levels, phrases, type Text } from '~/course'
 
 type Review = { level: number, due: number }
 interface Progress {
   persian: boolean
   theme?: 'light' | 'dark'
+  level?: string
   saved: string[]
   completed: string[]
   reviews: Record<string, Review>
@@ -17,6 +18,7 @@ const intervals = [0, 1, 3, 7, 14, 30]
 function validProgress(data: Progress) {
   return data && typeof data.persian === 'boolean'
     && (data.theme === undefined || data.theme === 'light' || data.theme === 'dark')
+    && (data.level === undefined || levels.some(l => l.id === data.level))
     && Array.isArray(data.saved) && data.saved.every(id => phrases.some(p => p.id === id))
     && Array.isArray(data.completed) && data.completed.every(id => lessons.some(l => l.id === id))
     && Number.isSafeInteger(data.lastDay) && Number.isSafeInteger(data.streak)
@@ -42,6 +44,9 @@ export function useCourse() {
   const streak = computed(() => progress.value.lastDay >= today.value - 1 ? progress.value.streak : 0)
   const due = computed(() => phrases.filter(p => (progress.value.reviews[p.id]?.due ?? Infinity) <= today.value))
   const saved = computed(() => phrases.filter(p => progress.value.saved.includes(p.id)))
+  const level = computed(() => levels.find(l => l.id === progress.value.level) ?? levels[0]!)
+  const course = computed(() => lessons.slice(level.value.start, level.value.end))
+  const next = computed(() => course.value.find(l => !progress.value.completed.includes(l.id)))
 
   function init() {
     const refreshDay = () => { today.value = localDay() }
@@ -88,5 +93,5 @@ export function useCourse() {
     }
   }
 
-  return { progress, fa, t, label, today, saved, due, streak, storageError, init, record }
+  return { progress, level, course, next, fa, t, label, today, saved, due, streak, storageError, init, record }
 }

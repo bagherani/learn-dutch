@@ -190,6 +190,9 @@ progress::-moz-progress-bar { background: var(--blue) }
 .prompt { font-size: 1.2rem }
 .prompt strong { font-size: 1.5rem }
 .prompt .actions { gap: 10px; justify-content: center }
+.prompt [lang=en] + .actions { margin-top: 12px }
+.recap summary { padding: 12px; background: var(--pale); color: var(--blue); border-radius: 14px }
+.recap .phrase { text-align: start; padding-inline: 10px }
 .prompt .listen:not(.slow) { width: 64px; height: 64px; color: white; background: var(--action) }
 .prompt .listen:not(.slow) svg { width: 30px; height: 30px }
 summary { font-size: .96rem; color: var(--muted); padding: 12px 0 0 }
@@ -207,6 +210,69 @@ summary { font-size: .96rem; color: var(--muted); padding: 12px 0 0 }
 .feedback > strong:has(.lucide-rotate-ccw) { color: light-dark(#a73a20,#ff9d89) }
 .summary h2 { margin-top: 12px; font-size: 1.8rem }
 .return { display: inline-block; padding: 14px; font-weight: 850 }
+.levels, .topics, .pair, .gallery, .practice-links {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+}
+.levels {
+  grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; grid-auto-flow: column; gap: 4px;
+  margin: 16px 0; background: var(--track); border-radius: 17px; padding: 4px;
+}
+.levels button, .levels a {
+  display: flex; justify-content: center; align-items: center; gap: 5px; flex-wrap: wrap;
+  color: var(--muted); padding: 7px 3px; min-height: 44px; border-radius: 13px; font-weight: 800;
+}
+.levels button span { display: none; font-size: .85rem }
+.levels [aria-pressed=true], .levels .active {
+  background: var(--surface); color: var(--blue); box-shadow: 0 1px 5px #0c1d3d19;
+}
+.unit { border-bottom: 1px solid var(--border); padding-block: 4px }
+.unit summary { display: flex; align-items: center; gap: 8px; padding: 12px 0; color: var(--ink); font-size: 1.04rem; font-weight: 850 }
+.unit summary::-webkit-details-marker { display: none }
+.unit[open] summary .forward { transform: rotate(90deg) }
+.unit summary small { margin-inline-start: auto; color: var(--muted); font-size: .8rem; white-space: nowrap }
+.section-title { margin: 28px 0 16px }
+.topic { width: 100%; color: var(--ink); font: inherit; padding: 12px 14px; border-radius: 15px }
+.topics { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 18px }
+.topics a { border-radius: 12px; padding: 10px 2px; display: grid; place-items: center; text-align: center; min-height: 44px; font-size: .88rem; background: var(--surface); border: 1px solid var(--border) }
+.topics .active { color: var(--blue); background: var(--pale); border-color: var(--blue) }
+.gallery button { padding: 12px 6px; display: grid; justify-items: center; gap: 5px }
+.gallery svg, .mini, .word-dialog > svg { display: block; width: 88px; margin: 0 auto 7px }
+.gallery small, .sound small { color: var(--muted); font-size: .94rem }
+.practice-links { margin-top: 20px }
+.practice-links .primary { width: 100%; gap: 7px; padding-inline: 5px; font-size: 1rem }
+.sound { padding: 20px; margin-block: 22px }
+.sound h2 { color: var(--blue); text-align: center }
+.sound .pair > div { background: light-dark(#f5f8fe,#122035); border-radius: 14px; text-align: center; padding: 12px 4px }
+.pair .choice, .pair .actions { justify-content: center }
+.pair strong { font-size: 1.45rem }
+.sound small { display: block }
+.sound .actions { margin: 10px auto }
+.word-dialog { border: none; width: min(94vw, 540px); padding: 12px; border-radius: 22px; background: light-dark(#f5f8fe,#101827); color: var(--ink) }
+.word-dialog::backdrop { background: #06132899 }
+body:has(dialog[open]) { overflow: hidden }
+.word-dialog .session-title { padding-inline-start: 7px }
+.word-dialog .phrase { margin-block: 9px }
+.word-dialog > svg { width: min(135px, 16vh) }
+.role { display: flex; gap: 9px; align-items: center; min-height: 44px; margin-top: 4px; cursor: pointer; color: var(--muted); font-size: .94rem }
+.role input { width: 19px; height: 19px; accent-color: var(--action); flex-shrink: 0 }
+.reply { margin-bottom: 15px }
+.reply summary { border: 2px dashed var(--blue); border-radius: 17px; padding: 16px; background: var(--pale) }
+.reply strong { display: block; font-size: 1.16rem; color: var(--ink); margin-top: 12px }
+.dictation { text-align: center; color: var(--muted) }
+.dictation input { width: 100%; padding: 13px; border-radius: 14px; color: var(--ink); margin-top: 12px; font-size: 1.1rem }
+.feedback .tip { justify-content: space-between; align-items: center }
+.gallery button:nth-child(3n+2), .row:nth-of-type(3n+2) { --drawing: light-dark(#994c77,#e6a2d4) }
+.gallery button:nth-child(3n), .row:nth-of-type(3n) { --drawing: light-dark(#167a69,#68cbb0) }
+.gallery button, .row, .word-dialog, .mini, .daily { --drawing: light-dark(#3569be,#93bbff) }
+@media (max-width: 380px) {
+  nav a { padding-inline: 1px; font-size: .74rem }
+  .path-title h2 { font-size: 1.1rem }
+}
+@media (min-width: 580px) {
+  .levels button span { display: block }
+  .gallery { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+  .topics a { font-size: 1rem }
+}
 @media (hover:hover) {
   .primary:hover:not(:disabled) { background: #134fdb }
   .row:not(:disabled):hover, .tiles button:enabled:hover, .choice:enabled:hover { border-color: var(--blue); background: light-dark(#f5f9ff,#1e314c) }
@@ -262,7 +328,7 @@ summary { font-size: .96rem; color: var(--muted); padding: 12px 0 0 }
   .brand img { width: 37px }
   .tools { gap: 10px }
   nav { position: static; border: none; width: auto; box-shadow: none; gap: 4px; padding: 0 }
-  nav a { flex-direction: row; padding: 11px 15px; gap: 9px; font-size: 1rem }
+  nav a { flex-direction: row; padding: 11px 8px; gap: 6px; font-size: .93rem }
   .badge { right: 1%; top: -6px }
   .dashboard { grid-template-columns: minmax(0,1.82fr) minmax(288px,1fr); gap: 3%; margin-top: 34px }
   .daily { grid-area: 1 / 2; display: block; border-radius: 24px; padding: 15px 22px 24px }
@@ -290,7 +356,7 @@ summary { font-size: .96rem; color: var(--muted); padding: 12px 0 0 }
   .hero p { margin: 6px 0 24px; font-size: 1.2rem }
   .canal { width: 65%; max-height: 96% }
   nav { gap: 8px }
-  nav a { padding: 12px 21px }
+  nav a { padding: 12px 17px; gap: 9px; font-size: 1rem }
   .row { padding: 16px 22px 16px 18px; gap: 20px }
   .row-text { gap: 2px }
   .thumb { width: 76px; height: 76px }

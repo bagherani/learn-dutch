@@ -1,5 +1,23 @@
 <script setup lang="ts">
+import {
+  Armchair, Backpack, Bird, BookOpen, BriefcaseBusiness, BusFront, CarFront, Cat, ClipboardCheck,
+  CloudRain, CreditCard, Dog, DoorOpen, Dumbbell, Footprints, Glasses, GraduationCap, Hotel, KeyRound,
+  Lamp, Landmark, LibraryBig, Mail, MailOpen, Milk, Monitor, PenLine, Plane, Presentation,
+  Shirt, ShoppingBasket, Smartphone, Store, TrainFront, TreeDeciduous, Trees, Umbrella,
+  Utensils, CalendarClock,
+} from '@lucide/vue'
+import type { Component } from 'vue'
+
 defineProps<{ art: string }>()
+const drawings: Record<string, Component> = {
+  chair: Armchair, bag: Backpack, bird: Bird, book: BookOpen, interview: BriefcaseBusiness,
+  bus: BusFront, car: CarFront, cat: Cat, exam: ClipboardCheck, rain: CloudRain, card: CreditCard,
+  dog: Dog, door: DoorOpen, sport: Dumbbell, shoes: Footprints, glasses: Glasses, course: GraduationCap,
+  hotel: Hotel, key: KeyRound, lamp: Lamp, museum: Landmark, library: LibraryBig, letter: Mail,
+  email: MailOpen, milk: Milk, computer: Monitor, pen: PenLine, future: Plane, team: Presentation,
+  coat: Shirt, market: ShoppingBasket, phone: Smartphone, store: Store, station: TrainFront,
+  tree: TreeDeciduous, park: Trees, umbrella: Umbrella, restaurant: Utensils, shift: CalendarClock,
+}
 </script>
 
 <template>
@@ -111,6 +129,80 @@ defineProps<{ art: string }>()
       <path fill="#4a9e68" d="M82 29q-14 0-12-8 8 1 12 8 6-8 14-6-3 6-14 6"/>
       <path fill="#e39a47" stroke="#aa612c" d="M72 26h21l-3 10H75Z"/>
       <path stroke="#ffda84" stroke-width="1.4" d="M77 28l1 6m4-6v6m6-6-1 6"/>
+    </g>
+    <g v-else-if="art === 'moon'">
+      <circle cx="50" cy="51" r="38" fill="#ffcf65"/>
+      <circle cx="32" cy="42" r="9" fill="#efac40"/><circle cx="59" cy="69" r="11" fill="#efac40"/>
+      <circle cx="63" cy="35" r="5" fill="#efac40"/>
+      <path fill="#7986ec" d="M15 4l3 9 9 3-9 3-3 9-3-9-9-3 9-3ZM84 60l4 11 11 4-11 4-4 11-4-11-11-4 11-4Z"/>
+    </g>
+    <g v-else-if="art === 'flower'">
+      <path stroke="#198364" stroke-width="7" d="M50 90V50"/>
+      <path fill="#56b575" d="M50 90Q16 91 12 60Q45 61 50 90M50 90Q84 91 88 60Q55 61 50 90"/>
+      <path fill="#ff5447" d="M19 11 39 24 50 5 61 24 81 11V32a31 31 0 1 1-62 0Z"/>
+      <path fill="#dd383b" d="M24 49Q70 50 81 11V32Q76 81 24 49"/>
+    </g>
+    <g v-else-if="art === 'bed'">
+      <path fill="#ffad79" d="M8 23h84v60H8z"/>
+      <rect x="15" y="30" width="70" height="45" rx="8" fill="white"/>
+      <path fill="#6689ec" d="M6 43h88v26H6z"/><path fill="#3567cd" d="M6 56h88v13H6z"/>
+      <path stroke="#85422b" stroke-width="7" d="M10 66v20m80-20v20M10 70h80"/>
+    </g>
+    <g v-else-if="art === 'window'">
+      <path fill="#a7e5ff" stroke="#976742" stroke-width="7" d="M15 10h70v75H15z"/>
+      <circle cx="67" cy="28" r="10" fill="#ffbd34"/>
+      <path fill="#6bb569" d="M19 76Q28 32 81 75v6H19"/>
+      <path stroke="#976742" stroke-width="6" d="M50 10v72M16 45h65M8 87h84"/>
+    </g>
+    <g v-else-if="art === 'table'">
+      <path stroke="#a45735" stroke-width="8" d="M15 43v40m16-47v33m38-33v33m16-26v40"/>
+      <path fill="#ed9c50" d="M23 18h54L96 40H4Z"/><path fill="#c77540" d="M4 40h92v10H4z"/>
+    </g>
+    <g v-else-if="art === 'bridge'">
+      <path fill="#ed7048" d="M3 72V39Q50 14 97 39V72H78C78 37 22 37 22 72Z"/>
+      <path stroke="#674532" stroke-width="4" d="M3 35Q50 10 97 35M3 24Q50-1 97 24M12 21v9m20-15v9m36-9v9m20-3v9"/>
+      <path stroke="#459bd6" stroke-width="7" d="M5 82q10-9 22 0t23 0 23 0 22 0"/>
+    </g>
+    <g v-else-if="art === 'water' || art === 'tea'">
+      <path v-if="art === 'tea'" stroke="#af7d42" stroke-width="4" d="M37 23q-6-6 0-15M55 23q-6-6 0-15"/>
+      <path fill="#dbf6ff" stroke="#6295b5" stroke-width="5" d="M17 29H83L75 89H25Z"/>
+      <path :fill="art === 'tea' ? '#c77527' : '#31aeeb'" d="M23 45Q37 39 50 45T77 45L71 84H29Z"/>
+      <path stroke="#fff" stroke-width="4" d="M35 52l3 21"/>
+      <path v-if="art === 'tea'" stroke="#688b95" stroke-width="3" d="M59 60V25h21v20"/>
+      <path v-if="art === 'tea'" fill="#62b547" d="M71 43h19v18H71Z"/>
+    </g>
+    <g v-else-if="art === 'bread'">
+      <path fill="#e79839" d="M13 75Q-8 51 34 23T89 27Q110 51 68 76T13 75"/>
+      <path stroke="#ffe19a" stroke-width="9" d="M18 42q10-2 18 14M35 26q10 0 18 14M55 16q10 0 18 13"/>
+    </g>
+    <g v-else-if="art === 'apple'">
+      <path stroke="#864529" stroke-width="6" d="M50 31 45 9"/>
+      <path fill="#4bb36f" d="M50 24Q58 3 81 11Q74 27 50 24"/>
+      <path fill="#ed5148" d="M50 29C-2 0 3 103 50 88 97 103 102 0 50 29"/>
+      <path stroke="#ffad8b" stroke-width="6" d="M26 49q0-10 10-11"/>
+    </g>
+    <g v-else-if="art === 'cheese'">
+      <path fill="#ffdc65" d="M7 48 63 14Q88 18 93 48V79H7Z"/><path fill="#f9b63d" d="M7 48H93V79H7Z"/>
+      <path stroke="#d88a23" stroke-width="12" stroke-dasharray=".1 28" d="M22 66H84M55 33h10"/>
+    </g>
+    <g v-else-if="art === 'egg'">
+      <path fill="#fffcf4" stroke="#dfa463" stroke-width="5" d="M50 9C80 9 105 91 50 91S20 9 50 9"/>
+      <circle cx="50" cy="58" r="20" fill="#ffbf2e"/>
+    </g>
+    <g v-else-if="art === 'gift'">
+      <path stroke="#f59823" stroke-width="7" d="M50 34C0 33 35-10 50 34 65-10 100 33 50 34"/>
+      <path fill="#ef5e51" d="M15 42h70v46H15z"/><path fill="#fc7960" d="M9 32h82v16H9z"/>
+      <path fill="#ffce4d" d="M43 32h14v56H43z"/>
+    </g>
+    <g v-else-if="art === 'cake'">
+      <path stroke="#466fc5" stroke-width="6" d="M31 39V25m19 14V25m19 14V25"/>
+      <path stroke="#ffac2f" stroke-width="10" stroke-dasharray=".1 19" d="M31 15h40"/>
+      <rect x="11" y="36" width="78" height="51" rx="10" fill="#f49372"/>
+      <path stroke="#fff0c1" stroke-width="9" d="M15 66h70M16 47q7 7 14 0t14 0 14 0 14 0 12 0"/>
+    </g>
+    <g v-else-if="drawings[art]">
+      <circle cx="50" cy="50" r="47" fill="var(--drawing, #567ff0)" opacity=".14"/>
+      <component :is="drawings[art]" x="15" y="15" :size="70" color="var(--drawing, #567ff0)" :stroke-width="2" />
     </g>
   </svg>
 </template>

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { BookOpen, Bookmark, Flame, Globe2, Headphones, Layers, Monitor, Moon, RotateCcw, Search, Shuffle, Sun, ChevronRight } from '@lucide/vue'
-import { lessons, phrases } from '~/course'
+import { BookOpen, Bookmark, Compass, Flame, Globe2, Headphones, Image, Keyboard, Layers, Monitor, Moon, RotateCcw, Search, Shuffle, Sun, ChevronRight, SpellCheck, AudioLines } from '@lucide/vue'
+import { lessons, levels, phrases, sounds, topics, words } from '~/course'
 
-const { init, progress, fa, t, storageError, streak, saved, due } = useCourse()
+const { init, progress, fa, t, label, storageError, streak, saved, due, course } = useCourse()
 init()
 const route = useRoute()
 const base = useRuntimeConfig().app.baseURL
@@ -17,18 +17,30 @@ useHead(() => ({
 
 const nav = computed(() => [
   { id: 'learn', label: t('Learn', 'یادگیری'), icon: BookOpen },
+  { id: 'explore', label: t('Explore', 'کشف'), icon: Compass },
   { id: 'practice', label: t('Practice', 'تمرین'), icon: Layers },
   { id: 'book', label: t('Phrasebook', 'عبارت‌ها'), icon: Bookmark },
 ])
+const topic = computed(() => topics.find(group => group.id === route.query.topic))
+const nouns = computed(() => (topic.value?.words ?? words).map(w => w.noun))
+const lines = computed(() => course.value.flatMap(l => l.phrases))
 const modes = computed(() => [
   { id: 'due', label: t('Due for review', 'وقت مرور'), icon: RotateCcw, pool: due.value,
     hint: due.value.length ? t(`${due.value.length} ready to review`, `${due.value.length} مورد برای مرور`) : t('Nothing due. Correct answers return tomorrow or later.', 'فعلاً چیزی نیست. پاسخ‌های درست از فردا برای مرور برمی‌گردند.') },
-  { id: 'mix', label: t('Mixed practice', 'تمرین ترکیبی'), icon: Shuffle, pool: phrases,
-    hint: t('Translate, listen and build sentences', 'ترجمه، شنیدن و جمله‌سازی') },
-  { id: 'listen', label: t('Listening', 'تمرین شنیداری'), icon: Headphones, pool: phrases,
-    hint: t('Match Dutch audio to its meaning', 'معنی چیزی را که می‌شنوی پیدا کن') },
   { id: 'saved', label: t('Saved phrases', 'عبارت‌های ذخیره‌شده'), icon: Bookmark, pool: saved.value,
     hint: saved.value.length ? t(`${saved.value.length} saved`, `${saved.value.length} مورد ذخیره‌شده`) : t('Bookmark a phrase to practice it here', 'یک عبارت ذخیره کن تا اینجا تمرین کنی') },
+  { id: 'mix', label: t('Mixed practice', 'تمرین ترکیبی'), icon: Shuffle, pool: lines.value,
+    hint: t('Translate, listen and build sentences', 'ترجمه، شنیدن و جمله‌سازی') },
+  { id: 'listen', label: t('Listening', 'تمرین شنیداری'), icon: Headphones, pool: lines.value,
+    hint: t('Match Dutch audio to its meaning', 'معنی چیزی را که می‌شنوی پیدا کن') },
+  { id: 'dictation', label: t('Dictation', 'دیکته'), icon: Keyboard, pool: lines.value,
+    hint: t('Listen and type what you hear in Dutch', 'گوش کن و هرچه می‌شنوی به هلندی بنویس') },
+  { id: 'pictures', label: t('Picture quiz', 'آزمون تصویری'), icon: Image, pool: nouns.value,
+    hint: t('Listen to a word and pick its picture', 'کلمه را بشنو و تصویرش را پیدا کن') },
+  { id: 'articles', label: 'De / Het', icon: SpellCheck, pool: nouns.value,
+    hint: t('Choose the article for each noun', 'حرف تعریف درست هر اسم را انتخاب کن') },
+  { id: 'sounds', label: t('Sound pairs', 'تشخیص صداها'), icon: AudioLines, pool: sounds.flatMap(s => s.pair),
+    hint: t('Train your ear with similar Dutch words', 'تفاوت کلمات شبیه به هم را بشنو') },
 ])
 // Pages serves the same prerendered home page for every query string.
 const mounted = ref(false)
@@ -37,6 +49,7 @@ const mode = computed(() => mounted.value ? modes.value.find(m => m.id === route
 const lesson = computed(() => mounted.value ? lessons.find(l => l.id === route.query.lesson) : undefined)
 const tab = computed(() => mode.value ? 'practice' : (mounted.value && route.query.tab) || 'learn')
 const search = ref('')
+const bookFilter = ref('all')
 const onlySaved = ref(false)
 function normalize(text: string) {
   return text.toLowerCase().replace(/ي/g, 'ی').replace(/ك/g, 'ک').normalize('NFD')
@@ -44,9 +57,12 @@ function normalize(text: string) {
 }
 const results = computed(() => {
   const query = normalize(search.value)
-  return (onlySaved.value ? saved.value : phrases).filter(p =>
-    [p.nl, p.en, p.fa].some(text => normalize(text).includes(query)))
+  const source = onlySaved.value ? saved.value : phrases
+  return source.filter(p => (bookFilter.value === 'all' || p.id.startsWith(`${bookFilter.value}-`))
+    && [p.nl, p.en, p.fa].some(text => normalize(text).includes(query)))
 })
+const limit = ref(24)
+watch([search, onlySaved, bookFilter], () => { limit.value = 24 })
 const main = ref<HTMLElement>()
 watch(() => route.fullPath, () => {
   main.value?.focus({ preventScroll: true })
@@ -92,15 +108,20 @@ watch(() => route.fullPath, () => {
   <main ref="main" tabindex="-1" class="wrap">
     <p v-if="storageError" role="alert">{{ t('Storage unavailable. Progress will only last for this visit.', 'ذخیره‌سازی ممکن نیست. پیشرفت فقط تا پایان این بازدید حفظ می‌شود.') }}</p>
     <StudySession v-if="lesson || mode" :key="route.fullPath" :lesson="lesson" :mode="mode" />
+    <ExploreCourse v-else-if="tab === 'explore'" />
     <section v-else-if="tab === 'practice'" class="narrow">
       <h1>{{ t('Practice', 'تمرین') }}</h1>
       <p>{{ t('Short rounds of up to six questions. Missed phrases come back for another try.', 'هر دور تا شش سؤال دارد. اگر اشتباه کنی، دوباره تمرین می‌کنی.') }}</p>
-      <button v-for="item in modes" :key="item.id" class="row panel" :disabled="!item.pool.length"
+      <template v-for="item in modes" :key="item.id">
+      <LevelPicker v-if="item.id === 'mix'" />
+      <h2 v-if="item.id === 'pictures'" class="section-title">{{ t('Words & sounds', 'واژه‌ها و صداها') }}</h2>
+      <button class="row panel" :disabled="!item.pool.length"
         @click="navigateTo({ query: { mode: item.id } })">
         <span class="thumb"><component :is="item.icon" /></span>
         <span class="row-text"><strong>{{ item.label }}</strong><small>{{ item.hint }}</small></span>
         <ChevronRight v-if="item.pool.length" class="forward" />
       </button>
+      </template>
     </section>
     <section v-else-if="tab === 'book'" class="narrow">
       <h1>{{ t('Phrasebook', 'عبارت‌ها') }}</h1>
@@ -112,7 +133,15 @@ watch(() => route.fullPath, () => {
         <button :aria-pressed="!onlySaved" @click="onlySaved = false">{{ t('All', 'همه') }} ({{ phrases.length }})</button>
         <button :aria-pressed="onlySaved" @click="onlySaved = true">{{ t('Saved', 'ذخیره‌شده') }} ({{ saved.length }})</button>
       </div>
-      <PhraseCard v-for="p in results" :key="p.id" :phrase="p" />
+      <select v-model="bookFilter" class="panel topic" :aria-label="t('Filter by lesson', 'انتخاب درس')">
+        <option value="all">{{ t('All lessons and words', 'همهٔ درس‌ها و واژه‌ها') }}</option>
+        <option value="word">{{ t('Picture dictionary', 'فرهنگ تصویری') }}</option>
+        <option value="example">{{ t('Example sentences', 'جمله‌های نمونه') }}</option>
+        <option value="sound">{{ t('Sound pairs', 'تشخیص صداها') }}</option>
+        <option v-for="(l, i) in lessons" :key="l.id" :value="l.id">{{ levels.find(v => i < v.end)?.id }} · {{ label(l) }}</option>
+      </select>
+      <PhraseCard v-for="p in results.slice(0, limit)" :key="p.id" :phrase="p" />
+      <button v-if="results.length > limit" class="return" @click="limit += 24">{{ t('Show more', 'نمایش بیشتر') }} ({{ results.length - limit }})</button>
       <p v-if="!results.length" role="status">
         {{ onlySaved && !saved.length ? t('Tap a bookmark to save a phrase here.', 'با زدن نشانک یک عبارت را اینجا ذخیره کن.') : t('No phrases found.', 'عبارتی پیدا نشد.') }}
       </p>
