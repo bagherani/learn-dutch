@@ -3,6 +3,7 @@ import { lessons, phrases, type Text } from '~/course'
 type Review = { level: number, due: number }
 interface Progress {
   persian: boolean
+  theme?: 'light' | 'dark'
   saved: string[]
   completed: string[]
   reviews: Record<string, Review>
@@ -15,6 +16,7 @@ const intervals = [0, 1, 3, 7, 14, 30]
 
 function validProgress(data: Progress) {
   return data && typeof data.persian === 'boolean'
+    && (data.theme === undefined || data.theme === 'light' || data.theme === 'dark')
     && Array.isArray(data.saved) && data.saved.every(id => phrases.some(p => p.id === id))
     && Array.isArray(data.completed) && data.completed.every(id => lessons.some(l => l.id === id))
     && Number.isSafeInteger(data.lastDay) && Number.isSafeInteger(data.streak)

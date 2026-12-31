@@ -1,4 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340">
+  <style>
+    .night { display: none }
+    @media (prefers-color-scheme: dark) {
+      .day { display: none }
+      .night { display: inline }
+      .clouds { opacity: .13 }
+      #win path:nth-child(2) { fill: #ffbf54 }
+      #win path:nth-child(3) { fill: #ffe091 }
+      #river stop:first-child { stop-color: #235883 }
+      #river stop:last-child { stop-color: #327eaa }
+      [mask] path:not(:first-child) { opacity: .25 }
+      .town { filter: brightness(.83) }
+    }
+  </style>
   <defs>
     <linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".19" stop-color="white"/></linearGradient>
     <mask id="water"><path fill="url(#fade)" d="M0 206H760V340H0Z"/></mask>
@@ -33,10 +47,16 @@
       <path fill="#c93037" opacity=".35" d="M-15-6Q9 1 17-26Q22 6 0 7Q-10 7-15-6"/>
     </g>
   </defs>
-  <circle cx="253" cy="99" r="63" fill="#fff4cd" opacity=".6"/>
-  <circle cx="253" cy="99" r="51" fill="#ffd36b"/>
-  <path fill="#fff" opacity=".92" d="M28 116q0-12 20-13 6-21 28-15 18-39 56-19 12 5 17 21 24-6 31 12 26 0 26 14ZM458 60q4-13 26-12 7-23 30-14 18-24 43-7 7 5 9 13 30-6 33 12 16 0 18 8ZM677 112q3-15 23-14 12-30 32-17 10-17 28-14v45Z"/>
-  <g fill="none" stroke="#345878" stroke-width="3.4" stroke-linecap="round">
+  <circle class="day" cx="253" cy="99" r="63" fill="#fff4cd" opacity=".6"/>
+  <circle class="day" cx="253" cy="99" r="51" fill="#ffd36b"/>
+  <g class="night" fill="#ffefbb">
+    <circle cx="244" cy="72" r="59" opacity=".07"/>
+    <path d="M253 30a43 43 0 1 0 32 62 45 45 0 0 1-32-62"/>
+    <path d="M145 17l3 10 9 3-9 3-3 10-3-10-9-3 9-3zm180 15 2 7 7 2-7 2-2 7-2-7-7-2 7-2zm280-22 3 10 9 3-9 3-3 10-3-10-9-3 9-3z"/>
+    <path stroke="#d8eaff" stroke-linecap="round" stroke-width="4" d="M78 49h.1m100-29h.1m-12 40h.1m130-34h.1m82 8h.1m139-16h.1m139 19h.1m58-9h.1"/>
+  </g>
+  <path class="clouds" fill="#fff" opacity=".92" d="M28 116q0-12 20-13 6-21 28-15 18-39 56-19 12 5 17 21 24-6 31 12 26 0 26 14ZM458 60q4-13 26-12 7-23 30-14 18-24 43-7 7 5 9 13 30-6 33 12 16 0 18 8ZM677 112q3-15 23-14 12-30 32-17 10-17 28-14v45Z"/>
+  <g class="day" fill="none" stroke="#345878" stroke-width="3.4" stroke-linecap="round">
     <path d="M137 36q10-1 17 8 3-9 14-12M177 59q7-1 11 5 3-7 11-9M321 43q9-1 13 6 3-8 13-10"/>
   </g>
   <g mask="url(#water)">
@@ -44,6 +64,7 @@
     <path fill="#4ca6ca" d="M32 255h728v21l-68 3 12 6-126-1 6 6-67-1-10 8-55-4-75 2-5-14-66 4-38-9-171 3z"/>
     <path fill="#d6eef0" opacity=".7" d="M166 264h157v5H166zM275 286h94v4h-94zM72 298h129v6H72zM322 316h83v4h-83zM558 303h96v4h-96zM211 332h75v4h-75z"/>
   </g>
+  <g class="town">
   <path fill="#a6cbd4" d="M79 239V173h21v-15l17-14 19 14v15h13v-42l17-13 20 13v34h12v-23h24v-24h43v-12l26-16 32 25v134Z"/>
   <path fill="#719cb0" d="M155 137h6v13h-6zm13 0h6v13h-6zm-13 19h6v13h-6zm13 0h6v13h-6zm65-27h17v18h-17z"/>
   <path fill="#e99c46" d="M271 246V130l30-38 36 38v116Z"/>
@@ -114,4 +135,5 @@
   <use href="#flower" transform="translate(741 268) rotate(14) scale(1.36)" color="#ff775a"/>
   <use href="#flower" transform="translate(710 328) rotate(21)" color="#ffb732"/>
   <use href="#flower" transform="translate(588 336) rotate(-26) scale(.82)" color="#ff6342"/>
+  </g>
 </svg>

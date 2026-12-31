@@ -2,7 +2,9 @@
 
 A static Nuxt course for Persian-speaking beginners. Switch between English and Persian with the globe button. Each lesson has three short exchanges with normal and slow Dutch audio, followed by listening, translation and word-order practice. Missed questions repeat until answered correctly.
 
-Practice schedules correct answers for review after 1, 3, 7, 14 and then 30 days. Extra practice before the due date doesn't advance that schedule. Language, bookmarks, completed lessons, review dates and daily streak stay in this browser's local storage. No account or third-party services are needed.
+The theme follows your device by default. Use the theme icon beside the globe to choose System, Light or Dark.
+
+Practice schedules correct answers for review after 1, 3, 7, 14 and then 30 days. Extra practice before the due date doesn't advance that schedule. Language, theme overrides, bookmarks, completed lessons, review dates and daily streak stay in this browser's local storage. No account or third-party services are needed.
 
 ## Development
 

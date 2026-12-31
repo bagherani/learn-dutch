@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BookOpen, Bookmark, Flame, Globe2, Headphones, Layers, RotateCcw, Search, Shuffle, ChevronRight } from '@lucide/vue'
+import { BookOpen, Bookmark, Flame, Globe2, Headphones, Layers, Monitor, Moon, RotateCcw, Search, Shuffle, Sun, ChevronRight } from '@lucide/vue'
 import { lessons, phrases } from '~/course'
 
 const { init, progress, fa, t, storageError, streak, saved, due } = useCourse()
@@ -7,7 +7,11 @@ init()
 const route = useRoute()
 const base = useRuntimeConfig().app.baseURL
 useHead(() => ({
-  htmlAttrs: { lang: fa.value ? 'fa' : 'en', dir: fa.value ? 'rtl' : 'ltr' },
+  htmlAttrs: { lang: fa.value ? 'fa' : 'en', dir: fa.value ? 'rtl' : 'ltr', 'data-theme': progress.value.theme },
+  meta: [
+    { key: 'light', name: 'theme-color', content: progress.value.theme === 'dark' ? '#101827' : '#fafaf7', media: '(prefers-color-scheme: light)' },
+    { key: 'dark', name: 'theme-color', content: progress.value.theme === 'light' ? '#fafaf7' : '#101827', media: '(prefers-color-scheme: dark)' },
+  ],
   link: [{ rel: 'icon', href: `${base}tulp.svg` }],
 }))
 
@@ -69,6 +73,16 @@ watch(() => route.fullPath, () => {
           <Flame color="#f57623" fill="#ffac33" :size="24" />{{ streak }}
           <span>{{ t(streak === 1 ? 'day' : 'days', 'روز') }}</span>
         </div>
+        <label class="theme icon" :title="t('Theme', 'پوسته')">
+          <Sun v-if="progress.theme === 'light'" />
+          <Moon v-else-if="progress.theme === 'dark'" />
+          <Monitor v-else />
+          <select v-model="progress.theme" :aria-label="t('Theme', 'پوسته')">
+            <option :value="undefined">{{ t('System', 'تنظیم دستگاه') }}</option>
+            <option value="light">{{ t('Light', 'روشن') }}</option>
+            <option value="dark">{{ t('Dark', 'تیره') }}</option>
+          </select>
+        </label>
         <button class="language" :lang="fa ? 'en' : 'fa'" @click="progress.persian = !fa">
           <Globe2 :size="19" />{{ fa ? 'English' : 'فارسی' }}
         </button>
