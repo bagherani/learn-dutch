@@ -1,7 +1,7 @@
 import type { Auth, User } from 'firebase/auth'
 import type { Firestore } from 'firebase/firestore'
 import { lessons, levels, phrases, scenes, type Scene, type Text } from '~/course'
-import { emptyProgress, mergeProgress, validProgress, type Progress } from '~/utils/progress'
+import { emptyProgress, firestoreProgress, mergeProgress, validProgress, type Progress } from '~/utils/progress'
 
 const key = 'tulp:course:1'
 const intervals = [0, 1, 3, 7, 14, 30]
@@ -112,7 +112,7 @@ export function useCourse() {
             ? mergeProgress(data, remote.progress, localUpdated >= remote.updatedAt)
             : data
           const updatedAt = Math.max(Date.now(), (remote?.updatedAt ?? 0) + 1)
-          transaction.set(reference, { progress: merged, updatedAt })
+          transaction.set(reference, { progress: firestoreProgress(merged), updatedAt })
           return { progress: merged, updatedAt }
         })
         if (token !== epoch || activeUserId !== userId) return

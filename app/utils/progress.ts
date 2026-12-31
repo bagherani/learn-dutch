@@ -17,6 +17,16 @@ export function emptyProgress(): Progress {
   return { persian: false, saved: [], completed: [], reviews: {}, lastDay: 0, streak: 0 }
 }
 
+export function firestoreProgress(progress: Progress): Progress {
+  const { theme, level, visits, ...required } = progress
+  return {
+    ...required,
+    ...(theme === undefined ? {} : { theme }),
+    ...(level === undefined ? {} : { level }),
+    ...(visits === undefined ? {} : { visits }),
+  }
+}
+
 export function validProgress(data: unknown): data is Progress {
   if (!data || typeof data !== 'object' || Array.isArray(data)) return false
   const value = data as Record<string, unknown>

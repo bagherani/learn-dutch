@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { emptyProgress, mergeProgress, validProgress } from '../app/utils/progress.ts'
+import { emptyProgress, firestoreProgress, mergeProgress, validProgress } from '../app/utils/progress.ts'
 
 test('progress validation rejects unknown IDs and malformed imported data', () => {
   const progress = emptyProgress()
@@ -9,6 +9,26 @@ test('progress validation rejects unknown IDs and malformed imported data', () =
   assert.ok(!validProgress({ ...progress, reviews: { 'not-a-phrase': { level: 0, due: 1 } } }))
   assert.ok(!validProgress({ ...progress, visits: { unknown: 1 } }))
   assert.ok(!validProgress({ ...progress, unexpected: true }))
+})
+
+test('Firestore progress omits undefined optional fields and preserves defined fields', () => {
+  const stripped = firestoreProgress({
+    ...emptyProgress(),
+    theme: undefined,
+    level: undefined,
+    visits: undefined,
+  })
+  assert.deepEqual(stripped, emptyProgress())
+
+  const kept = firestoreProgress({
+    ...emptyProgress(),
+    theme: 'dark',
+    level: 'A0',
+    visits: { cafe: 1 },
+  })
+  assert.equal(kept.theme, 'dark')
+  assert.equal(kept.level, 'A0')
+  assert.deepEqual(kept.visits, { cafe: 1 })
 })
 
 test('merging two devices preserves distinct progress and prefers the newer settings', () => {
