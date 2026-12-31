@@ -1,3 +1,11 @@
 .history
 node_modules
 .env
+.env.*
+!.env.example
+.nuxt
+.output
+.data
+.nitro
+.cache
+dist
